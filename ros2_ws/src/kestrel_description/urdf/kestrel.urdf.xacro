@@ -1,0 +1,177 @@
+<?xml version="1.0"?>
+<!--
+  Kestrel AMR: differential-drive warehouse robot.
+  Frames follow REP-103 / REP-105: x forward, y left, z up; base_footprint on the floor.
+  Day 3: kinematic and visual model. Day 4 adds Gazebo sensor plugins and ros2_control.
+-->
+<robot name="kestrel" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find kestrel_description)/urdf/inertial_macros.xacro"/>
+
+  <!-- ===== Dimensions (m, kg) ===== -->
+  <xacro:property name="base_length" value="0.45"/>
+  <xacro:property name="base_width"  value="0.35"/>
+  <xacro:property name="base_height" value="0.15"/>
+  <xacro:property name="base_mass"   value="12.0"/>
+  <xacro:property name="ground_clearance" value="0.03"/>
+
+  <xacro:property name="wheel_radius" value="0.06"/>
+  <xacro:property name="wheel_width"  value="0.04"/>
+  <xacro:property name="wheel_mass"   value="0.6"/>
+  <xacro:property name="wheel_separation" value="${base_width + wheel_width + 0.01}"/>
+  <xacro:property name="wheel_x" value="0.0"/>   <!-- mid-chassis: turns on the spot -->
+
+  <xacro:property name="caster_radius" value="0.03"/>
+  <xacro:property name="caster_x" value="${base_length/2 - 0.06}"/>
+
+  <xacro:property name="deck_height" value="0.02"/>
+
+  <!-- base_link sits at axle height so the wheels touch z = 0 in base_footprint -->
+  <xacro:property name="base_z" value="${wheel_radius}"/>
+
+  <!-- ===== Materials (Kestrel Ops palette) ===== -->
+  <material name="kestrel_navy"><color rgba="0.04 0.12 0.23 1.0"/></material>
+  <material name="kestrel_cyan"><color rgba="0.13 0.83 0.93 1.0"/></material>
+  <material name="kestrel_amber"><color rgba="0.96 0.62 0.04 1.0"/></material>
+  <material name="rubber"><color rgba="0.08 0.08 0.08 1.0"/></material>
+  <material name="steel"><color rgba="0.62 0.65 0.70 1.0"/></material>
+
+  <!-- ===== Base ===== -->
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${base_height/2 - wheel_radius + ground_clearance}"/>
+      <geometry><box size="${base_length} ${base_width} ${base_height}"/></geometry>
+      <material name="kestrel_navy"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${base_height/2 - wheel_radius + ground_clearance}"/>
+      <geometry><box size="${base_length} ${base_width} ${base_height}"/></geometry>
+    </collision>
+    <xacro:inertial_box mass="${base_mass}" x="${base_length}" y="${base_width}" z="${base_height}">
+      <origin xyz="0 0 ${base_height/2 - wheel_radius + ground_clearance}"/>
+    </xacro:inertial_box>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${base_z}"/>
+  </joint>
+
+  <!-- Lift deck (placeholder for the load-handling module) -->
+  <link name="deck_link">
+    <visual>
+      <geometry><box size="${base_length - 0.04} ${base_width - 0.04} ${deck_height}"/></geometry>
+      <material name="steel"/>
+    </visual>
+    <collision>
+      <geometry><box size="${base_length - 0.04} ${base_width - 0.04} ${deck_height}"/></geometry>
+    </collision>
+    <xacro:inertial_box mass="1.0" x="${base_length - 0.04}" y="${base_width - 0.04}" z="${deck_height}">
+      <origin xyz="0 0 0"/>
+    </xacro:inertial_box>
+  </link>
+  <joint name="deck_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="deck_link"/>
+    <origin xyz="0 0 ${base_height - wheel_radius + ground_clearance + deck_height/2}"/>
+  </joint>
+
+  <!-- Status light bar (front) -->
+  <link name="status_light_link">
+    <visual>
+      <geometry><box size="0.01 ${base_width - 0.08} 0.015"/></geometry>
+      <material name="kestrel_cyan"/>
+    </visual>
+  </link>
+  <joint name="status_light_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="status_light_link"/>
+    <origin xyz="${base_length/2 + 0.005} 0 ${base_height - wheel_radius + ground_clearance - 0.03}"/>
+  </joint>
+
+  <!-- ===== Drive wheels ===== -->
+  <xacro:macro name="drive_wheel" params="side y_sign">
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="rubber"/>
+      </visual>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:inertial_cylinder mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}">
+        <origin rpy="${pi/2} 0 0"/>
+      </xacro:inertial_cylinder>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="${wheel_x} ${y_sign*wheel_separation/2} 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.01" friction="0.01"/>
+    </joint>
+  </xacro:macro>
+  <xacro:drive_wheel side="left"  y_sign="1"/>
+  <xacro:drive_wheel side="right" y_sign="-1"/>
+
+  <!-- ===== Casters (front and rear, frictionless spheres) ===== -->
+  <xacro:macro name="caster" params="name x">
+    <link name="${name}_caster_link">
+      <visual><geometry><sphere radius="${caster_radius}"/></geometry><material name="steel"/></visual>
+      <collision><geometry><sphere radius="${caster_radius}"/></geometry></collision>
+      <xacro:inertial_sphere mass="0.1" radius="${caster_radius}"><origin xyz="0 0 0"/></xacro:inertial_sphere>
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_caster_link"/>
+      <origin xyz="${x} 0 ${caster_radius - base_z}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:caster name="front" x="${caster_x}"/>
+  <xacro:caster name="rear"  x="${-caster_x}"/>
+
+  <!-- ===== Sensors (links only; Gazebo plugins on Day 4) ===== -->
+  <!-- 2D LiDAR on a mast at the front of the deck -->
+  <link name="lidar_link">
+    <visual><geometry><cylinder radius="0.035" length="0.04"/></geometry><material name="kestrel_amber"/></visual>
+    <collision><geometry><cylinder radius="0.035" length="0.04"/></geometry></collision>
+    <xacro:inertial_cylinder mass="0.17" radius="0.035" length="0.04"><origin xyz="0 0 0"/></xacro:inertial_cylinder>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="deck_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="${base_length/2 - 0.07} 0 ${deck_height/2 + 0.03}"/>
+  </joint>
+
+  <!-- IMU at the centre of the chassis -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.02"/>
+  </joint>
+
+  <!-- RGB-D camera on the front face; the optical frame follows REP-103 (z forward, x right, y down) -->
+  <link name="camera_link">
+    <visual><geometry><box size="0.025 0.09 0.025"/></geometry><material name="rubber"/></visual>
+    <collision><geometry><box size="0.025 0.09 0.025"/></geometry></collision>
+    <xacro:inertial_box mass="0.07" x="0.025" y="0.09" z="0.025"><origin xyz="0 0 0"/></xacro:inertial_box>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${base_length/2 + 0.0125} 0 ${base_height - wheel_radius + ground_clearance - 0.06}"/>
+  </joint>
+  <link name="camera_optical_link"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_link"/>
+    <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+</robot>

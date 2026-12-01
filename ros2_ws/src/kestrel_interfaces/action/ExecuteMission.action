@@ -1,0 +1,17 @@
+# Run a mission. Served by the mission manager at /kestrel/execute_mission.
+# Long-running and cancellable, with progress feedback, which is why it is an action, not a service.
+
+# ---- Goal ----
+kestrel_interfaces/Mission mission
+---
+# ---- Result ----
+bool success
+string message                 # e.g. "completed" or "aborted: path blocked at shelf_B3"
+uint32 steps_completed
+float32 total_time_s
+---
+# ---- Feedback (streamed while running) ----
+uint32 current_step_index
+string current_step_label      # e.g. "DOCK dock_A"
+float32 progress               # 0.0 .. 1.0
+float32 eta_s                  # estimated seconds remaining, -1 if unknown

@@ -1,0 +1,6 @@
+# Request a mode change (constants as in RobotState.msg). The robot may refuse,
+# e.g. AUTONOMOUS while ESTOP is latched, and must say why.
+uint8 mode
+---
+bool success
+string message
