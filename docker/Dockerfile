@@ -28,7 +28,9 @@ RUN source "/opt/ros/${ROS_DISTRO}/setup.bash" \
     && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release \
     && rm -rf build log
 
-# Every shell sources ROS and the workspace
-RUN printf 'source /opt/ros/%s/setup.bash\nsource /kestrel/ros2_ws/install/setup.bash\n' "${ROS_DISTRO}" >> /root/.bashrc
-
+# Every command (interactive or not) runs with ROS and the workspace sourced.
+COPY docker/entrypoint.sh /kestrel_entrypoint.sh
+RUN chmod +x /kestrel_entrypoint.sh \
+    && printf 'source /opt/ros/%s/setup.bash\nsource /kestrel/ros2_ws/install/setup.bash\n' "${ROS_DISTRO}" >> /root/.bashrc
+ENTRYPOINT ["/kestrel_entrypoint.sh"]
 CMD ["bash"]

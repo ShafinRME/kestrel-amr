@@ -59,5 +59,5 @@ jobs:
         run: docker build -f docker/Dockerfile -t kestrel-amr:ci .
       - name: Smoke test inside the image
         run: |
-          docker run --rm kestrel-amr:ci bash -lc \
-            "ros2 interface show kestrel_interfaces/action/ExecuteMission && ros2 pkg prefix kestrel_description"
+          docker run --rm kestrel-amr:ci ros2 interface show kestrel_interfaces/action/ExecuteMission
+          docker run --rm kestrel-amr:ci ros2 pkg prefix kestrel_description
