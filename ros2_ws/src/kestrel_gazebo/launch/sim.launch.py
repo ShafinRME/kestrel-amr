@@ -40,7 +40,8 @@ def generate_launch_description():
     rviz = LaunchConfiguration('rviz')
 
     robot_description = ParameterValue(
-        Command(['xacro ', xacro_file, ' sim:=true controllers_yaml:=', controllers_yaml]),
+        Command(['xacro ', xacro_file, ' sim:=true controllers_yaml:=', controllers_yaml,
+                 ' camera:=', LaunchConfiguration('camera')]),
         value_type=str)
 
     # gui:=true -> "-r <world>", gui:=false -> "-r -s <world>" (server only, no window)
@@ -88,6 +89,8 @@ def generate_launch_description():
                               description='World file in kestrel_gazebo/worlds'),
         DeclareLaunchArgument('gui', default_value='true', description='Show the Gazebo window'),
         DeclareLaunchArgument('rviz', default_value='true', description='Start RViz'),
+        DeclareLaunchArgument('camera', default_value='true',
+                              description='false: no RGB-D camera (saves CPU)'),
         DeclareLaunchArgument('x', default_value='-8.0', description='spawn x (warehouse start)'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),

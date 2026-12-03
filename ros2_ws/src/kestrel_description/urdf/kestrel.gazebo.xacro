@@ -4,7 +4,7 @@
   Sensor rates/resolutions are tuned for a CPU-only laptop and exposed as xacro args.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="kestrel_gazebo" params="controllers_yaml lidar_samples lidar_rate camera_width camera_height camera_rate imu_rate">
+  <xacro:macro name="kestrel_gazebo" params="controllers_yaml lidar_samples lidar_rate camera_width camera_height camera_rate imu_rate camera:=true">
 
     <!-- ===== Contact properties ===== -->
     <gazebo reference="left_wheel_link">
@@ -64,6 +64,7 @@
     </gazebo>
 
     <!-- ===== RGB-D camera: publishes camera/image, camera/depth_image, camera/points, camera/camera_info ===== -->
+    <xacro:if value="${camera}">
     <gazebo reference="camera_link">
       <sensor name="rgbd_camera" type="rgbd_camera">
         <gz_frame_id>camera_optical_link</gz_frame_id>
@@ -79,6 +80,7 @@
         </camera>
       </sensor>
     </gazebo>
+    </xacro:if>
 
     <!-- ===== ros2_control in Gazebo ===== -->
     <gazebo>

@@ -1,5 +1,6 @@
 """The warehouse generator is deterministic and produces a world a robot can actually work in."""
 import json
+import math
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -71,3 +72,32 @@ def test_sdf_is_valid_xml_with_required_systems(tmp_path):
     assert {'floor', 'wet_floor', 'dock'} <= names
     layout = json.load(open(str(out) + '.layout.json'))
     assert layout['seed'] == 3 and layout['stations']
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                'tools'))
+from map_tour import tour_waypoints  # noqa: E402, I100
+
+
+@pytest.mark.parametrize('seed', range(20))
+def test_mapping_tour_route_is_clear(seed):
+    # Day 6 regression: clutter in a driving lane was pushed by the robot and wrecked the map.
+    lay = gw.build_layout(seed=seed)
+    obstacles = [_box(o) for o in lay.racks + lay.pillars + lay.clutter]
+    route = [(lay.spawn['x'], lay.spawn['y'])] + tour_waypoints(lay.__dict__)
+    for (x0, y0), (x1, y1) in zip(route, route[1:]):
+        steps = max(1, int(math.hypot(x1 - x0, y1 - y0) / 0.1))
+        for i in range(steps + 1):
+            x, y = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
+            robot = gw.Box('robot', x, y, 2 * ROBOT_RADIUS, 2 * ROBOT_RADIUS, 0)
+            hits = [o.name for o in obstacles if robot.overlaps(o)]
+            assert not hits, f'seed {seed}: route blocked at ({x:.2f}, {y:.2f}) by {hits}'
+
+
+@pytest.mark.parametrize('seed', range(20))
+def test_clutter_stays_in_the_staging_area(seed):
+    # Racks, aisles, cross aisles and lanes are all kept clear: clutter lives west of the racks.
+    lay = gw.build_layout(seed=seed)
+    west_of_racks = min(r['x'] - r['sx'] / 2 for r in lay.racks) - 3.2
+    for c in lay.clutter:
+        assert c['x'] < west_of_racks, f"seed {seed}: {c['name']} at x={c['x']}"

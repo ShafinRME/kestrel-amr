@@ -13,6 +13,7 @@ foreach(folder config launch params worlds maps behavior_trees rviz)
 endforeach()
 
 install(PROGRAMS scripts/generate_warehouse.py tools/drive_check.py tools/ekf_check.py
+  tools/map_tour.py tools/amcl_check.py
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)

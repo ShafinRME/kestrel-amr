@@ -8,6 +8,7 @@
     sim                true adds Gazebo sensors, ros2_control and ground truth
     controllers_yaml   ros2_control config used by gz_ros2_control
     lidar_samples / lidar_rate / camera_width / camera_height / camera_rate / imu_rate
+    camera             false removes the RGB-D sensor (the link stays) to save CPU
 -->
 <robot name="kestrel" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
@@ -19,6 +20,7 @@
   <xacro:arg name="camera_height" default="240"/>
   <xacro:arg name="camera_rate" default="10"/>
   <xacro:arg name="imu_rate" default="100"/>
+  <xacro:arg name="camera" default="true"/>         <!-- false: no RGB-D rendering (faster mapping runs) -->
 
   <xacro:include filename="$(find kestrel_description)/urdf/inertial_macros.xacro"/>
 
@@ -199,7 +201,8 @@
     <xacro:kestrel_gazebo controllers_yaml="$(arg controllers_yaml)"
                           lidar_samples="$(arg lidar_samples)" lidar_rate="$(arg lidar_rate)"
                           camera_width="$(arg camera_width)" camera_height="$(arg camera_height)"
-                          camera_rate="$(arg camera_rate)" imu_rate="$(arg imu_rate)"/>
+                          camera_rate="$(arg camera_rate)" imu_rate="$(arg imu_rate)"
+                          camera="$(arg camera)"/>
   </xacro:if>
 
 </robot>
