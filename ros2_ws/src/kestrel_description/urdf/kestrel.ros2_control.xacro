@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+  ros2_control interface for Kestrel's two drive wheels.
+  In simulation the hardware is gz_ros2_control/GazeboSimSystem; on real hardware (Day 15-16)
+  the same joints and interfaces are provided by the ESP32 bridge, so controllers don't change.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="kestrel_ros2_control" params="max_wheel_speed">
+    <ros2_control name="KestrelDrive" type="system">
+      <hardware>
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </hardware>
+      <xacro:macro name="wheel_joint_interfaces" params="side">
+        <joint name="${side}_wheel_joint">
+          <command_interface name="velocity">
+            <param name="min">${-max_wheel_speed}</param>
+            <param name="max">${max_wheel_speed}</param>
+          </command_interface>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+        </joint>
+      </xacro:macro>
+      <xacro:wheel_joint_interfaces side="left"/>
+      <xacro:wheel_joint_interfaces side="right"/>
+    </ros2_control>
+  </xacro:macro>
+</robot>
