@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added (Day 6, 2026-12-03)
+- `kestrel_bringup/bringup.launch.py`: `mode:=sim|hw|replay`, `slam:=true|false`, `world:=kestrel_warehouse|seed_N|<file>`; RViz top-down map view with AMCL particles.
+- slam_toolbox online-async mapping, `save_map.py` (grid + pose graph, map aligned to the world frame), saved warehouse map.
+- Nav2 AMCL with map_server and lifecycle manager; initial pose from launch arguments; global localization.
+- `imu_bias_estimator.py`: gyro bias removal by zero-velocity update, in front of the EKF.
+- `map_tour.py` (repeatable mapping route from the layout JSON), `amcl_check.py` (RMSE vs time-matched ground truth, global localization). ADR 0006.
+- `camera:=false` launch argument to skip RGB-D rendering.
+
+### Fixed (Day 6)
+- Generator placed clutter in driving lanes and cross aisles; the mapping tour pushed a pallet 3 m. Clutter now stays in the staging area (route-clear test over 20 seeds).
+- EKF heading drifted 4° in 73 m from gyro bias; now 1.4°.
+
 ### Added (Day 5, 2026-12-03)
 - `kestrel_localization`: robot_localization EKF (wheel odometry + IMU gyro) → `/odometry/filtered`, TF `odom → base_footprint`.
 - Procedural warehouse generator (`generate_warehouse.py`): seeded, racks with pick stations, pillars, clutter, wet-floor patch, dock; writes SDF + layout JSON. 48 unit tests.

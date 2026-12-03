@@ -111,11 +111,26 @@ def build_layout(seed=7, length=22.0, width=16.0, rows=4, racks_per_row=2, rack_
     wy = round(rng.choice([-1, 1]) * rng.uniform(2.5, half_w - 2.5), 2)
     layout.wet_patch = {'x': wx, 'y': wy, 'sx': 2.0, 'sy': 2.0, 'mu': 0.02}
 
-    # Clutter: loose boxes and pallets, never blocking aisles, racks or the dock.
+    # Clutter: loose boxes and pallets, never blocking aisles, driving lanes, racks or the dock.
     aisle_boxes = []
     for r in range(rows - 1):
         ay = y0 + (r + 1) * rack_depth + r * aisle + aisle / 2
         aisle_boxes.append(Box('aisle', x0 + block_l / 2, ay, block_l + 2.0, aisle, 0))
+    # Driving lanes around the rack block (north, south, east, and a west lane 1.6 m in front of
+    # it). Day 6 lesson: a pallet left in the south lane got pushed 3 m by the mapping tour.
+    lane_w = 2 * 1.6
+    west_edge = x0 - 1.6 - lane_w / 2
+    lane_l = half_l - west_edge
+    aisle_boxes += [
+        Box('lane_s', west_edge + lane_l / 2, (-half_w + y0) / 2, lane_l, y0 + half_w, 0),
+        Box('lane_n', west_edge + lane_l / 2, (half_w + y0 + block_w) / 2, lane_l,
+            half_w - y0 - block_w, 0),
+        Box('lane_e', (x0 + block_l + half_l) / 2, 0.0, half_l - x0 - block_l, width, 0),
+        Box('lane_w', x0 - 1.6, 0.0, lane_w, width, 0),
+    ]
+    for c in range(racks_per_row - 1):   # cross aisles between rack columns
+        cx = x0 + (c + 1) * rack_length + c * cross_aisle + cross_aisle / 2
+        aisle_boxes.append(Box('cross', cx, 0.0, cross_aisle, width, 0))
     wet = Box('wet', wx, wy, 2.0, 2.0, 0)
     tries = 0
     while len(layout.clutter) < clutter and tries < 2000:

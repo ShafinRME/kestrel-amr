@@ -1,18 +1,35 @@
 # kestrel_localization
 
-**Purpose:** robot_localization EKF, slam_toolbox and AMCL parameters.
+**Purpose:** state estimation: gyro bias removal, EKF, SLAM mapping, AMCL localization.
 
-**Status:** Day 5 ✅ EKF (wheel odometry + IMU gyro). SLAM and AMCL come on Day 6.
+**Status:** Day 5 ✅ EKF · Day 6 ✅ slam_toolbox mapping, saved map, AMCL, gyro bias estimator.
 
-## EKF (`config/ekf.yaml`, `launch/ekf.launch.py`)
+![Kestrel warehouse map built by slam_toolbox](../../../docs/images/day06_slam_map.png)
 
-| Input | Fused | Why |
-|---|---|---|
-| `/diff_drive_controller/odom` | vx, vy (= 0), yaw rate | wheels measure forward motion well; a diff drive cannot slide sideways |
-| `/imu` | yaw rate | a gyro measures rotation directly, so it stays right when the wheels slip |
+## Pipeline
 
-Output: `/odometry/filtered` and TF `odom → base_footprint` (the controller's own TF is switched off).
-Accelerations are not fused: double-integrating a cheap accelerometer drifts faster than the wheels.
+```
+/imu ──► imu_bias_estimator ──► /imu/corrected ─┐
+/diff_drive_controller/odom ────────────────────┴─► EKF ──► TF odom → base_footprint
+/scan + map ──► slam_toolbox (mapping) or AMCL (saved map) ──► TF map → odom
+```
 
-What it does **not** fix: if the wheels spin while the robot is pushed against a wall, the forward speed is
-still wrong. Only an external reference (LiDAR SLAM / AMCL, Day 6) can correct that.
+| File | What |
+|---|---|
+| `config/ekf.yaml`, `launch/ekf.launch.py` | EKF (wheels vx, vy + gyro yaw rate) and the bias estimator |
+| `scripts/imu_bias_estimator.py` | zero-velocity update: averages the gyro while the wheels are still, subtracts it |
+| `config/slam_mapping.yaml`, `launch/slam.launch.py` | slam_toolbox online-async, 5 cm cells, 12 m range |
+| `config/amcl.yaml`, `launch/localization.launch.py` | map_server + AMCL + lifecycle manager; `x y yaw` = initial pose |
+| `scripts/save_map.py` | saves the grid (pgm/yaml) and the pose graph; `--world-offset` aligns map = world |
+| `maps/kestrel_warehouse.*` | the map of the default world (seed 7) |
+
+## Results (simulation)
+
+| | |
+|---|---|
+| EKF drift over a 73 m tour | 0.20 m, 1.4° (3.50 m before bias removal + clear lanes) |
+| SLAM pose at end of tour | 0.041 m, 0.03° |
+| AMCL tracking RMSE | 0.046 m (target < 0.05 m) |
+| AMCL global localization | converges in 3.8 s, 0.03 m |
+
+The EKF cannot see straight-line wheel slip (pushing an object). SLAM / AMCL correct it through `map → odom`.
