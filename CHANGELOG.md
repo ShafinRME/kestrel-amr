@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added (Day 5, 2026-12-03)
+- `kestrel_localization`: robot_localization EKF (wheel odometry + IMU gyro) → `/odometry/filtered`, TF `odom → base_footprint`.
+- Procedural warehouse generator (`generate_warehouse.py`): seeded, racks with pick stations, pillars, clutter, wet-floor patch, dock; writes SDF + layout JSON. 48 unit tests.
+- Default world is now the generated `kestrel_warehouse` (seed 7); the test bay stays available.
+- `ekf_check.py`: scores wheels vs EKF against ground truth on dry and wet floor. ADR 0005.
+
+### Changed (Day 5)
+- `diff_drive_controller` no longer publishes TF (`enable_odom_tf: false`); the EKF owns `odom → base_footprint`.
+
 ### Added (Day 4, 2026-12-03)
 - Gazebo Harmonic simulation: `kestrel_gazebo/launch/sim.launch.py` (GUI or headless), `kestrel_test_bay` world, ros_gz bridge config, RViz sim view.
 - Simulated sensors: 360° gpu_lidar (`/scan`), IMU with noise and bias (`/imu`), RGB-D camera (`/camera/*`), ground-truth odometry (`/ground_truth/odom`).

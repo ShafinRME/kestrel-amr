@@ -18,7 +18,9 @@
   <exec_depend>teleop_twist_keyboard</exec_depend>
   <exec_depend>kestrel_description</exec_depend>
   <exec_depend>kestrel_control</exec_depend>
+  <exec_depend>kestrel_localization</exec_depend>
 
+  <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
