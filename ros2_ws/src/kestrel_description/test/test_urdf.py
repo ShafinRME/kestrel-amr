@@ -10,16 +10,26 @@ PKG_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 XACRO = os.path.join(PKG_DIR, 'urdf', 'kestrel.urdf.xacro')
 
 
-@pytest.fixture(scope='module')
-def robot():
+def _expand(mappings=None):
     # $(find ...) needs the package on the ament index; fall back to the source tree.
+    mappings = mappings or {}
     try:
-        doc = xacro.process_file(XACRO)
+        doc = xacro.process_file(XACRO, mappings=mappings)
     except Exception:
         text = open(XACRO).read().replace('$(find kestrel_description)', PKG_DIR)
         doc = xacro.parse(text)
-        xacro.process_doc(doc)
+        xacro.process_doc(doc, mappings=mappings)
     return ET.fromstring(doc.toxml())
+
+
+@pytest.fixture(scope='module')
+def robot():
+    return _expand()
+
+
+@pytest.fixture(scope='module')
+def sim_robot():
+    return _expand({'sim': 'true', 'controllers_yaml': '/tmp/controllers.yaml'})
 
 
 def test_required_frames_exist(robot):
@@ -50,3 +60,33 @@ def test_every_physical_link_has_positive_mass(robot):
         inertial = link.find('inertial')
         if inertial is not None:
             assert float(inertial.find('mass').get('value')) > 0, link.get('name')
+
+
+def test_default_model_has_no_simulation_plugins(robot):
+    # The real robot and RViz must not depend on Gazebo.
+    assert robot.find('ros2_control') is None
+    assert not robot.findall('gazebo')
+
+
+def test_sim_model_drives_both_wheels_by_velocity(sim_robot):
+    control = sim_robot.find('ros2_control')
+    assert control is not None
+    assert control.find('hardware/plugin').text.strip() == 'gz_ros2_control/GazeboSimSystem'
+    joints = {j.get('name'): j for j in control.findall('joint')}
+    assert set(joints) == {'left_wheel_joint', 'right_wheel_joint'}
+    for joint in joints.values():
+        assert [c.get('name') for c in joint.findall('command_interface')] == ['velocity']
+        states = {s.get('name') for s in joint.findall('state_interface')}
+        assert states == {'position', 'velocity'}
+
+
+def test_sim_model_has_lidar_imu_camera_and_ground_truth(sim_robot):
+    sensors = {s.get('name'): s for s in sim_robot.iter('sensor')}
+    assert sensors['lidar'].get('type') == 'gpu_lidar'
+    assert sensors['imu'].get('type') == 'imu'
+    assert sensors['rgbd_camera'].get('type') == 'rgbd_camera'
+    assert sensors['rgbd_camera'].find('gz_frame_id').text == 'camera_optical_link'
+    plugins = {p.get('name'): p for p in sim_robot.iter('plugin')}
+    assert plugins['gz_ros2_control::GazeboSimROS2ControlPlugin'].find(
+        'parameters').text == '/tmp/controllers.yaml'
+    assert 'gz::sim::systems::OdometryPublisher' in plugins

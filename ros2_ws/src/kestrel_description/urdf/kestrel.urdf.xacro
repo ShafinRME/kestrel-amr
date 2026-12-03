@@ -2,9 +2,23 @@
 <!--
   Kestrel AMR: differential-drive warehouse robot.
   Frames follow REP-103 / REP-105: x forward, y left, z up; base_footprint on the floor.
-  Day 3: kinematic and visual model. Day 4 adds Gazebo sensor plugins and ros2_control.
+  Day 3: kinematic and visual model. Day 4: Gazebo sensors + ros2_control (enabled with sim:=true).
+
+  xacro args (all optional):
+    sim                true adds Gazebo sensors, ros2_control and ground truth
+    controllers_yaml   ros2_control config used by gz_ros2_control
+    lidar_samples / lidar_rate / camera_width / camera_height / camera_rate / imu_rate
 -->
 <robot name="kestrel" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="sim" default="false"/>
+  <xacro:arg name="controllers_yaml" default=""/>   <!-- passed by kestrel_gazebo/sim.launch.py -->
+  <xacro:arg name="lidar_samples" default="360"/>
+  <xacro:arg name="lidar_rate" default="10"/>
+  <xacro:arg name="camera_width" default="320"/>
+  <xacro:arg name="camera_height" default="240"/>
+  <xacro:arg name="camera_rate" default="10"/>
+  <xacro:arg name="imu_rate" default="100"/>
 
   <xacro:include filename="$(find kestrel_description)/urdf/inertial_macros.xacro"/>
 
@@ -100,9 +114,11 @@
         <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
         <material name="rubber"/>
       </visual>
+      <!-- Sphere, not cylinder: a cylinder touches the floor at its rims, so physics sees an
+           effective track of ~0.36 m instead of 0.40 m and turns 10% more than odometry thinks.
+           A sphere gives one contact point exactly under the wheel centre (measured on Day 4). -->
       <collision>
-        <origin rpy="${pi/2} 0 0"/>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry><sphere radius="${wheel_radius}"/></geometry>
       </collision>
       <xacro:inertial_cylinder mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}">
         <origin rpy="${pi/2} 0 0"/>
@@ -173,5 +189,17 @@
     <child link="camera_optical_link"/>
     <origin rpy="${-pi/2} 0 ${-pi/2}"/>
   </joint>
+
+  <!-- ===== Simulation: ros2_control + Gazebo sensors (sim:=true) ===== -->
+  <xacro:if value="$(arg sim)">
+    <xacro:include filename="$(find kestrel_description)/urdf/kestrel.ros2_control.xacro"/>
+    <xacro:include filename="$(find kestrel_description)/urdf/kestrel.gazebo.xacro"/>
+    <!-- 0.8 m/s top speed / 0.06 m wheel radius = 13.3 rad/s; allow 15 -->
+    <xacro:kestrel_ros2_control max_wheel_speed="15.0"/>
+    <xacro:kestrel_gazebo controllers_yaml="$(arg controllers_yaml)"
+                          lidar_samples="$(arg lidar_samples)" lidar_rate="$(arg lidar_rate)"
+                          camera_width="$(arg camera_width)" camera_height="$(arg camera_height)"
+                          camera_rate="$(arg camera_rate)" imu_rate="$(arg imu_rate)"/>
+  </xacro:if>
 
 </robot>

@@ -4,7 +4,9 @@ project(kestrel_navigation)
 find_package(ament_cmake REQUIRED)
 
 # Install whichever resource folders exist (added as the package is built out).
-foreach(folder config launch params worlds maps behavior_trees)
+# EXISTS is checked at configure time, so re-configure whenever a folder is added or removed.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR})
+foreach(folder config launch params worlds maps behavior_trees rviz)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${folder})
     install(DIRECTORY ${folder} DESTINATION share/${PROJECT_NAME})
   endif()
