@@ -2,7 +2,8 @@
 # Usage:
 #   ros2 launch kestrel_gazebo sim.launch.py                      (Gazebo window + RViz)
 #   ros2 launch kestrel_gazebo sim.launch.py gui:=false rviz:=false   (headless, for tests / CI)
-#   ros2 launch kestrel_gazebo sim.launch.py x:=-3.0 y:=0.0 yaw:=0.0
+#   ros2 launch kestrel_gazebo sim.launch.py world:=kestrel_test_bay.sdf x:=-3.0  (Day 4 room)
+#   New warehouse: ros2 run kestrel_gazebo generate_warehouse.py --out <dir>/name --seed N
 #
 # Drive it (second terminal):
 #   ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
@@ -27,6 +28,7 @@ def generate_launch_description():
     description_share = get_package_share_directory('kestrel_description')
     control_share = get_package_share_directory('kestrel_control')
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
+    localization_share = get_package_share_directory('kestrel_localization')
 
     xacro_file = os.path.join(description_share, 'urdf', 'kestrel.urdf.xacro')
     controllers_yaml = os.path.join(control_share, 'config', 'controllers.yaml')
@@ -73,16 +75,20 @@ def generate_launch_description():
         package='controller_manager', executable='spawner', output='screen',
         arguments=['diff_drive_controller', '--controller-manager', '/controller_manager'])
 
+    # EKF: wheel odometry + IMU gyro -> /odometry/filtered and TF odom -> base_footprint
+    ekf_launch = os.path.join(localization_share, 'launch', 'ekf.launch.py')
+    ekf = IncludeLaunchDescription(PythonLaunchDescriptionSource(ekf_launch))
+
     rviz_node = Node(
         package='rviz2', executable='rviz2', arguments=['-d', rviz_config],
         parameters=[{'use_sim_time': True}], condition=IfCondition(rviz), output='log')
 
     return LaunchDescription([
-        DeclareLaunchArgument('world', default_value='kestrel_test_bay.sdf',
+        DeclareLaunchArgument('world', default_value='kestrel_warehouse.sdf',
                               description='World file in kestrel_gazebo/worlds'),
         DeclareLaunchArgument('gui', default_value='true', description='Show the Gazebo window'),
         DeclareLaunchArgument('rviz', default_value='true', description='Start RViz'),
-        DeclareLaunchArgument('x', default_value='-3.0'),
+        DeclareLaunchArgument('x', default_value='-8.0', description='spawn x (warehouse start)'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
         # Lets Gazebo find package:// resources of kestrel_description
@@ -90,6 +96,7 @@ def generate_launch_description():
         gazebo,
         robot_state_publisher,
         bridge,
+        ekf,
         spawn,
         # Controllers start only after the robot exists; diff drive after the joint states.
         RegisterEventHandler(OnProcessExit(target_action=spawn,

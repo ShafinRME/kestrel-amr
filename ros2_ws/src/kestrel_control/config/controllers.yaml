@@ -26,9 +26,9 @@ diff_drive_controller:
     odom_frame_id: odom
     base_frame_id: base_footprint
     publish_rate: 50.0
-    # Day 4: the controller publishes odom -> base_footprint.
-    # Day 5: the EKF (robot_localization) takes over that transform, so this becomes false.
-    enable_odom_tf: true
+    # The EKF (kestrel_localization) publishes odom -> base_footprint from wheels + IMU.
+    # Two publishers of one transform would make TF flicker between them.
+    enable_odom_tf: false
     open_loop: false
     position_feedback: true
 
