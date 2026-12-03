@@ -56,5 +56,7 @@ Visualization Manager:
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
 Window Geometry:
-  Height: 800
-  Width: 1200
+  Height: 620
+  Width: 960
+  X: 20
+  Y: 20
