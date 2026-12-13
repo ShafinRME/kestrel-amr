@@ -65,14 +65,22 @@ docker run -it --rm kestrel-amr
 ```
 Or open the folder in VS Code and choose **Reopen in Container** (`.devcontainer/`).
 
+**Simulation + navigation:**
+```bash
+ros2 launch kestrel_bringup bringup.launch.py            # Gazebo + AMCL on the saved map + Nav2 + RViz
+# RViz: "2D Goal Pose" -> click and drag in an aisle. Headless scored mission (5 pick stations):
+ros2 run kestrel_gazebo nav_check.py --layout \
+  $(ros2 pkg prefix kestrel_gazebo)/share/kestrel_gazebo/worlds/kestrel_warehouse.layout.json
+```
+
 **Tests:** `colcon test && colcon test-result --verbose`. CI runs these on every push.
 
 ## Roadmap
 
 - [x] Day 3: monorepo, interfaces, robot description, CI, Docker
-- [ ] Day 4: Gazebo sensors (LiDAR, IMU, RGB-D) + ros2_control diff drive
-- [ ] Day 5–6: procedural warehouse worlds, EKF, SLAM, AMCL
-- [ ] Day 7: Nav2 navigation, **v0.1**
+- [x] Day 4: Gazebo sensors (LiDAR, IMU, RGB-D) + ros2_control diff drive
+- [x] Day 5–6: procedural warehouse worlds, EKF, SLAM, AMCL
+- [x] Day 7: Nav2 navigation, **v0.1**: 5/5 pick stations, 6–12 cm, no contact
 - [ ] Day 8–14: custom controller, perception and ML, missions, benchmarks, **v0.5**
 - [ ] Day 15–20: hardware bench, Mission Control, showcase site, **v1.0**
 

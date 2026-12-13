@@ -13,7 +13,7 @@ foreach(folder config launch params worlds maps behavior_trees rviz)
 endforeach()
 
 install(PROGRAMS scripts/generate_warehouse.py tools/drive_check.py tools/ekf_check.py
-  tools/map_tour.py tools/amcl_check.py
+  tools/map_tour.py tools/amcl_check.py tools/nav_check.py
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
@@ -24,6 +24,7 @@ if(BUILD_TESTING)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_generate_warehouse test/test_generate_warehouse.py)
+  ament_add_pytest_test(test_nav_check test/test_nav_check.py)
 endif()
 
 ament_package()

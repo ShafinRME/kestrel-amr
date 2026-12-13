@@ -23,6 +23,13 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
+# The controller manager runs on sim time. With Gazebo + RViz + Nav2 on a laptop the sim drops to
+# ~0.15x real time and the spawner's default 5 s switch timeout expired: the controllers stayed
+# 'inactive' and the robot ignored every command (Day 7). Generous timeouts, still finite.
+SPAWNER_TIMEOUTS = ['--switch-timeout', '60', '--service-call-timeout', '120',
+                    '--controller-manager-timeout', '120']
+
+
 def generate_launch_description():
     gazebo_share = get_package_share_directory('kestrel_gazebo')
     description_share = get_package_share_directory('kestrel_description')
@@ -70,11 +77,13 @@ def generate_launch_description():
 
     joint_state_broadcaster = Node(
         package='controller_manager', executable='spawner', output='screen',
-        arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'])
+        arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager']
+        + SPAWNER_TIMEOUTS)
 
     diff_drive = Node(
         package='controller_manager', executable='spawner', output='screen',
-        arguments=['diff_drive_controller', '--controller-manager', '/controller_manager'])
+        arguments=['diff_drive_controller', '--controller-manager', '/controller_manager']
+        + SPAWNER_TIMEOUTS)
 
     # EKF: wheel odometry + IMU gyro -> /odometry/filtered and TF odom -> base_footprint
     ekf_launch = os.path.join(localization_share, 'launch', 'ekf.launch.py')
