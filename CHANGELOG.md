@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added (Day 8)
+- `kestrel_controller`: **Kestrel Pure Pursuit**, our C++ Nav2 controller plugin (`nav2_core::Controller`):
+  adaptive lookahead with exact circle-path carrot, turn / obstacle / goal-approach slow-downs, braking-limited
+  turns on the spot, footprint collision check 1 s ahead, live-tunable parameters, debug topics
+  (`/lookahead_point`, `/local_plan`, `/kestrel_pp_mode`). ROS-free control law with 16 gtests.
+- Default `FollowPath` controller; `controller:=rpp` (bringup or navigation launch) swaps in Nav2 RPP from
+  `config/controller_rpp.yaml` for comparison.
+- Result, 5-shelf mission: 5/5 headless (102 s vs RPP 117 s) and under GUI load (116 s), 4-13 cm. ADR 0008.
+
 ### Fixed (Day 7, after v0.1)
 - EKF ran ahead of the wheels (1.08 m in 4 m) when the sim was slowed by the Gazebo GUI + RViz: late wheel
   odometry was dropped. `smooth_lagged_data: true`, `history_length: 2.0`, 20 Hz. Goal tolerance 8 -> 5 cm so
