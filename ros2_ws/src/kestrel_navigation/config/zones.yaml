@@ -1,0 +1,31 @@
+# Warehouse zones, in the map frame (metres). The masks in ../maps are generated from this file,
+# the world layout and the saved map's geometry:
+#
+#   python3 ros2_ws/src/kestrel_navigation/tools/make_zone_masks.py   (defaults: the source tree)
+#
+# A test checks that the committed masks match this file, so edit here and regenerate.
+
+keepout:
+  # The floor spill from the generated world (friction 0.02: the wheels slip). The robot must never
+  # drive on it. Core = lethal; then a band of falling cost so plans keep their distance (costmap
+  # filters run after the inflation layer, so the keepout gets no inflation of its own).
+  - name: spill
+    from_layout: wet_patch     # rectangle x, y, sx, sy from the world layout JSON
+    core_margin: 0.45          # m around the patch, lethal: robot corner radius 0.35 + 0.10. The
+                               # planner plans the robot's centre, so this keeps the body 10 cm off.
+    band: 0.6                  # m of graded cost outside the core
+    band_max: 70               # mask value at the core edge (0-100, scaled to costmap cost)
+    band_min: 10               # mask value at the outer edge of the band
+
+speed:
+  # Picking aisles between the rack rows: people pick here, 60 % speed.
+  - name: picking_aisle_south
+    rect: [-2.4, -4.3, 9.0, -2.1]     # x0, y0, x1, y1
+    percent: 60
+  - name: picking_aisle_north
+    rect: [-2.4, 2.1, 9.0, 4.3]
+    percent: 60
+  # In front of the charging dock: 40 % speed.
+  - name: dock_approach
+    rect: [-11.0, -1.5, -8.8, 1.5]
+    percent: 40

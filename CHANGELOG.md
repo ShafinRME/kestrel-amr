@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added (Day 9)
+- **Keepout and speed zones** with Nav2 costmap filters, defined in `kestrel_navigation/config/zones.yaml`:
+  the world's wet-floor spill is a keepout (lethal core incl. robot radius + graded band), picking aisles 60 %,
+  dock approach 40 %. `tools/make_zone_masks.py` generates map-aligned raw-mode masks (7 tests, incl. a
+  stale-mask check). Mask + filter-info servers in `navigation.launch.py` (`zones:=true|false`, also in
+  bringup). RViz shows both zones.
+- `zone_check.py`: detour, refused goal, aisle and dock speed limits scored on ground truth (3 tests).
+  Result 4/4; 5-shelf mission 5/5 (146 s with the slower aisles). ADR 0009.
+
+### Fixed (Day 9)
+- Test scripts wait for `diff_drive_controller` to be active (up to 5 min) before driving.
+
 ### Added (Day 8)
 - `kestrel_controller`: **Kestrel Pure Pursuit**, our C++ Nav2 controller plugin (`nav2_core::Controller`):
   adaptive lookahead with exact circle-path carrot, turn / obstacle / goal-approach slow-downs, braking-limited

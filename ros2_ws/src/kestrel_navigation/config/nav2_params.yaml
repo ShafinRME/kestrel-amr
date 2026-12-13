@@ -39,6 +39,7 @@ controller_server:
     progress_checker_plugins: ["progress_checker"]
     goal_checker_plugins: ["goal_checker"]
     controller_plugins: ["FollowPath"]
+    speed_limit_topic: /speed_limit   # from the speed filter (zones); the controller caps its speed
     use_realtime_priority: false
 
     progress_checker:
@@ -106,6 +107,18 @@ local_costmap:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
         inflation_radius: 0.55
+      # No keepout filter here on purpose: the global plan already keeps the robot's centre outside
+      # the keepout core (which includes the robot's radius). In the local costmap the controller's
+      # footprint check would treat the core as a wall and refuse to drive along a valid plan.
+      # Speed zones here: the filter looks up the robot's zone each costmap update, and this map
+      # updates at 5 Hz (the global one at 1 Hz let the robot enter the dock zone 0.5 m too fast;
+      # raising the global rate instead halved the sim speed).
+      filters: ["speed_filter"]
+      speed_filter:
+        plugin: "nav2_costmap_2d::SpeedFilter"
+        enabled: true
+        filter_info_topic: /speed_filter_info
+        speed_limit_topic: /speed_limit
       always_send_full_costmap: true
 
 global_costmap:
@@ -144,6 +157,13 @@ global_costmap:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
         inflation_radius: 0.55
+      # Zones (Day 9): masks from config/zones.yaml, served by zones nodes in navigation.launch.py.
+      # Keepout here, for the planner. (The speed filter is in the local costmap: see there.)
+      filters: ["keepout_filter"]
+      keepout_filter:
+        plugin: "nav2_costmap_2d::KeepoutFilter"
+        enabled: true
+        filter_info_topic: /keepout_filter_info
       always_send_full_costmap: true
 
 planner_server:
