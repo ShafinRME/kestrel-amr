@@ -21,7 +21,6 @@ import sys
 import time
 
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
-from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.parameter import Parameter
@@ -113,6 +112,9 @@ def main(argv=None):
         d = layout['dock']
         # Stop 0.6 m in front of the dock, facing it (the docking manoeuvre itself is later work).
         goals.append(('dock', d['x'] + 0.6, d['y'], d['yaw']))
+
+    # Imported here so the scoring helpers above can be unit-tested without Nav2 installed (CI).
+    from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 
     rclpy.init()
     nav = BasicNavigator('nav_check')
