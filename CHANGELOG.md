@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13 "First steps"
+
+### Added (Day 7)
+- `kestrel_navigation`: Nav2 configuration (`nav2_params.yaml`) and `navigation.launch.py`: Smac 2D planner,
+  Regulated Pure Pursuit controller, behaviors, BT navigator, waypoint follower, velocity smoother and a
+  collision monitor on the raw scan (stop / slow-down boxes). Global costmap static + obstacle + inflation,
+  local 4 x 4 m rolling costmap. `TwistStamped` end to end into `diff_drive_controller`.
+- Bringup starts Nav2 by default (`nav:=true`, `nav_delay:=10`); RViz shows costmaps, plans, footprint,
+  collision boxes and the Navigation 2 panel; goals with **2D Goal Pose**.
+- `nav_check.py`: 5 pick stations on 5 racks scored against ground truth (result, position, heading,
+  AMCL error, LiDAR contact) + 7 unit tests. Result: 5/5, position 6-12 cm, AMCL 1-3 cm, no contact.
+- ADR 0007.
+
+### Fixed (Day 7)
+- ros2_control spawners timed out (5 s) when the sim ran at ~0.15x with GUI + RViz + Nav2: controllers stayed
+  inactive and the robot ignored every command. Spawners now get 60-120 s timeouts.
+- Nav2 goals aborted under load (BT `default_server_timeout` 20 ms -> 200 ms).
+- Final approach to pick stations stalled (slow-down box beyond the station stand-off) -> progress checker abort.
+- Localization and navigation lifecycle bringup at the same moment lost a `map_server` reply; Nav2 now starts later.
+- AMCL slid up to 1 m along rack aisles; sharper sensor model (sigma 0.1, z_hit 0.8, 180 beams) and lower
+  motion noise: 1-3 cm at the stations.
+
 ### Added (Day 6, 2026-12-03)
 - `kestrel_bringup/bringup.launch.py`: `mode:=sim|hw|replay`, `slam:=true|false`, `world:=kestrel_warehouse|seed_N|<file>`; RViz top-down map view with AMCL particles.
 - slam_toolbox online-async mapping, `save_map.py` (grid + pose graph, map aligned to the world frame), saved warehouse map.
