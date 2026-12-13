@@ -51,38 +51,27 @@ controller_server:
       yaw_goal_tolerance: 0.12
       stateful: true
 
-    # Regulated Pure Pursuit: follows the planned path, slows on tight turns and near obstacles.
+    # Kestrel Pure Pursuit (our C++ plugin, kestrel_controller). Same control idea as RPP, written
+    # from scratch: adaptive lookahead, turn / obstacle / approach slow-downs, on-the-spot turns,
+    # footprint collision check. ros2 launch ... controller:=rpp swaps in Nav2's RPP for comparison.
     FollowPath:
-      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      plugin: "kestrel_controller::KestrelPurePursuit"
       desired_linear_vel: 0.5
-      lookahead_dist: 0.6
+      lookahead_time: 1.5                       # lookahead = speed * time, clamped below
       min_lookahead_dist: 0.3
       max_lookahead_dist: 0.9
-      lookahead_time: 1.5
-      use_velocity_scaled_lookahead_dist: true
-      transform_tolerance: 0.2
-      min_approach_linear_velocity: 0.08
-      approach_velocity_scaling_dist: 0.6
-      use_collision_detection: true
-      max_allowed_time_to_collision_up_to_carrot: 1.0
-      use_regulated_linear_velocity_scaling: true
-      regulated_linear_scaling_min_radius: 0.9
+      regulated_linear_scaling_min_radius: 0.9  # slow down on turns tighter than this
       regulated_linear_scaling_min_speed: 0.25
-      use_cost_regulated_linear_velocity_scaling: true
-      cost_scaling_dist: 0.4
-      cost_scaling_gain: 1.0
-      inflation_cost_scaling_factor: 3.0
-      use_fixed_curvature_lookahead: false
-      curvature_lookahead_dist: 0.6
-      allow_reversing: false
-      # Differential drive: turn on the spot towards the path / goal heading instead of arcing.
-      use_rotate_to_heading: true
-      rotate_to_heading_min_angle: 0.6
+      approach_velocity_scaling_dist: 0.6       # slow down this far from the goal ...
+      min_approach_linear_velocity: 0.08        # ... but not below this
+      rotate_to_heading_min_angle: 0.6          # turn on the spot if the carrot is further off
       rotate_to_heading_angular_vel: 1.2
+      rotate_gain: 2.5
       max_angular_accel: 2.5
-      max_robot_pose_search_dist: 10.0
-      interpolate_curvature_after_goal: false
-      use_interpolation: true
+      transform_tolerance: 0.2
+      collision_horizon: 1.0                    # s of motion checked with the footprint
+      cost_scaling_dist: 0.4                    # slow down when an obstacle is closer than this
+      inflation_cost_scaling_factor: 3.0        # must match the local costmap inflation layer
 
 local_costmap:
   local_costmap:

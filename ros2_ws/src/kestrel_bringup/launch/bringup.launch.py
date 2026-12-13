@@ -3,6 +3,7 @@ One entry point for Kestrel: simulation, hardware or bag replay, with mapping or
 
     ros2 launch kestrel_bringup bringup.launch.py                         sim, map, AMCL, Nav2
     ros2 launch kestrel_bringup bringup.launch.py nav:=false              localization only
+    ros2 launch kestrel_bringup bringup.launch.py controller:=rpp         Nav2 RPP instead of ours
     ros2 launch kestrel_bringup bringup.launch.py slam:=true              sim, build a new map
     ros2 launch kestrel_bringup bringup.launch.py world:=seed_42          generated world (SLAM)
     ros2 launch kestrel_bringup bringup.launch.py gui:=false camera:=false   light-weight run
@@ -109,7 +110,8 @@ def _setup(context):
     # at once on a loaded laptop lost a map_server state-change reply and stalled localization.
     if cfg['nav'] == 'true' and mode != 'replay':
         actions.append(TimerAction(period=float(cfg['nav_delay']), actions=[
-            _include('kestrel_navigation', 'navigation.launch.py', use_sim_time=st)]))
+            _include('kestrel_navigation', 'navigation.launch.py', use_sim_time=st,
+                     controller=cfg['controller'])]))
 
     if cfg['rviz'] == 'true':
         rviz_cfg = os.path.join(get_package_share_directory('kestrel_bringup'), 'rviz',
@@ -128,6 +130,8 @@ def generate_launch_description():
                               description='kestrel_warehouse | kestrel_test_bay | seed_N | x.sdf'),
         DeclareLaunchArgument('map', default_value='', description='map yaml (AMCL)'),
         DeclareLaunchArgument('nav', default_value='true', description='start Nav2'),
+        DeclareLaunchArgument('controller', default_value='kestrel',
+                              description='path follower: kestrel (ours) | rpp (Nav2)'),
         DeclareLaunchArgument('nav_delay', default_value='10.0',
                               description='seconds between localization and Nav2 start'),
         DeclareLaunchArgument('bag', default_value='', description='recording (replay mode)'),
