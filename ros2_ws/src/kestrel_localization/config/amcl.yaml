@@ -20,8 +20,9 @@ amcl:
     recovery_alpha_fast: 0.0
     recovery_alpha_slow: 0.0
 
-    # Motion model noise. Small: the EKF odometry is good (Day 5: 0.26 deg heading error, Day 6:
-    # 0.20 m over 73 m). Day 7: 0.1 let particles spread along the aisles during Nav2 runs.
+    # Motion model noise. Small, because the EKF odometry is good (0.20 m over 73 m on Day 6). Day 7:
+    # with 0.05 AMCL followed an EKF error for 0.8 m, but that was the EKF dropping late data under load
+    # (fixed in ekf.yaml). With 0.1 AMCL slid 10 cm along the 16 m central aisle, so 0.05 again.
     alpha1: 0.05    # rotation noise from rotation
     alpha2: 0.05    # rotation noise from translation
     alpha3: 0.05    # translation noise from translation

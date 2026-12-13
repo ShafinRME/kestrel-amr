@@ -32,6 +32,13 @@
   5. Nav2 reported success 5/5 while the robot stood up to 1.06 m from the station: AMCL (Nav2 sample
      sensor model z_hit/z_rand 0.5/0.5, sigma 0.2, 90 beams) slid along a rack aisle. Scoring against
      ground truth, plus a separate AMCL-error column, made it visible. Sharper model: 1.3-3.2 cm.
+  6. (found in the user's RViz test, after v0.1) With Gazebo GUI + RViz the sim ran at ~0.1x and wheel
+     odometry reached the EKF late; robot_localization dropped the late messages and kept integrating
+     the last velocity, so the EKF ran 1.08 m ahead in a 4 m drive (wheels were exact) and AMCL, with the
+     motion noise lowered to 0.05, followed it (0.83 m). Fix: `smooth_lagged_data` + 2 s history, EKF
+     20 Hz, goal tolerance 5 cm, and `LOAD=1` in the test runs the mission with GUI + RViz. Raising
+     AMCL alphas to 0.1 was tried and reverted (10 cm slide in the central aisle). Headless and
+     GUI-load both 5/5, 2-11 cm, AMCL <= 5 cm. Headless-only testing hid this: test under the load users actually create.
 - **Limits:** the 2D LiDAR plane (0.23 m) cannot see the 15 cm pallets; they are kept out of driving lanes by
   the generator, and the depth camera joins the costmap on Day 8+. In long aisles AMCL's along-aisle error
   can grow because both rack faces look the same along the aisle; the retune fixed it here, but a world

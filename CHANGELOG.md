@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (Day 7, after v0.1)
+- EKF ran ahead of the wheels (1.08 m in 4 m) when the sim was slowed by the Gazebo GUI + RViz: late wheel
+  odometry was dropped. `smooth_lagged_data: true`, `history_length: 2.0`, 20 Hz. Goal tolerance 8 -> 5 cm so
+  AMCL error fits the 15 cm budget. Verified headless and under GUI load: both 5/5, 2-11 cm, AMCL <= 5 cm.
+
 ## [0.1.0] - 2026-12-13 "First steps"
 
 ### Added (Day 7)

@@ -10,8 +10,14 @@
 ekf_filter_node:
   ros__parameters:
     use_sim_time: true
-    frequency: 30.0
-    sensor_timeout: 0.2
+    # Day 7: with Gazebo GUI + RViz + Nav2 the sim ran at ~0.1x and wheel odometry reached the filter
+    # late. By default robot_localization drops measurements older than its last update and keeps
+    # integrating the last velocity: the EKF ran 1.08 m ahead in a 4 m drive (wheels were exact).
+    # smooth_lagged_data re-runs the filter from history when a late measurement arrives.
+    frequency: 20.0
+    sensor_timeout: 0.5
+    smooth_lagged_data: true
+    history_length: 2.0
     two_d_mode: true                 # floor robot: z, roll, pitch fixed at 0
     publish_tf: true
     print_diagnostics: true
