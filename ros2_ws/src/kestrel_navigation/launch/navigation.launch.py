@@ -2,10 +2,13 @@
 Nav2 for Kestrel: planner, controller, behaviors, BT navigator, smoother and collision monitor.
 
     ros2 launch kestrel_navigation navigation.launch.py [use_sim_time:=true] [params:=<yaml>]
-        [controller:=kestrel|rpp]
+        [controller:=kestrel|rpp] [zones:=true|false]
 
 controller: kestrel = Kestrel Pure Pursuit (our plugin, default), rpp = Nav2's Regulated Pure
 Pursuit, loaded from config/controller_rpp.yaml on top of the main parameters.
+zones: keepout + speed zones (maps/*_mask.yaml from config/zones.yaml): two mask servers and two
+costmap-filter info servers under their own lifecycle manager. With zones:=false the costmap
+filters simply wait for info that never comes.
 
 Needs map -> odom -> base_footprint (bringup.launch.py: AMCL + EKF) and /scan.
 Velocity path: controller / behaviors -> cmd_vel_nav -> velocity_smoother -> cmd_vel_smoothed
@@ -20,8 +23,39 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
+ZONE_NODES = ['keepout_mask_server', 'keepout_info_server', 'speed_mask_server',
+              'speed_info_server']
 LIFECYCLE_NODES = ['controller_server', 'smoother_server', 'planner_server', 'behavior_server',
                    'velocity_smoother', 'collision_monitor', 'bt_navigator', 'waypoint_follower']
+
+
+def _zone_nodes(share, sim_time):
+    """Mask servers + filter info servers for the keepout and speed costmap filters."""
+    def mask_server(kind):
+        return Node(package='nav2_map_server', executable='map_server',
+                    name=f'{kind}_mask_server', output='screen',
+                    parameters=[{'use_sim_time': sim_time,
+                                 'yaml_filename': os.path.join(share, 'maps', f'{kind}_mask.yaml'),
+                                 'topic_name': f'/{kind}_filter_mask', 'frame_id': 'map'}])
+
+    def info_server(kind, filter_type, base, multiplier):
+        return Node(package='nav2_map_server', executable='costmap_filter_info_server',
+                    name=f'{kind}_info_server', output='screen',
+                    parameters=[{'use_sim_time': sim_time, 'type': filter_type,
+                                 'filter_info_topic': f'/{kind}_filter_info',
+                                 'mask_topic': f'/{kind}_filter_mask',
+                                 'base': base, 'multiplier': multiplier}])
+
+    return [
+        mask_server('keepout'),
+        info_server('keepout', 0, 0.0, 1.0),             # type 0: keepout
+        mask_server('speed'),
+        info_server('speed', 1, 100.0, -1.0),            # type 1: percent = 100 - mask value
+        Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
+             name='lifecycle_manager_zones', output='screen',
+             parameters=[{'use_sim_time': sim_time, 'autostart': True,
+                          'node_names': ZONE_NODES, 'bond_timeout': 10.0}]),
+    ]
 
 
 def _nodes(context):
@@ -42,7 +76,10 @@ def _nodes(context):
                     parameters=parameters or common, remappings=list(remappings),
                     arguments=['--ros-args', '--log-level', LaunchConfiguration('log_level')])
 
-    return [
+    nodes = []
+    if LaunchConfiguration('zones').perform(context) == 'true':
+        nodes += _zone_nodes(share, sim_time)
+    return nodes + [
         nav2_node('nav2_controller', 'controller_server', to_smoother, controller_params),
         nav2_node('nav2_smoother', 'smoother_server'),
         nav2_node('nav2_planner', 'planner_server'),
@@ -66,6 +103,8 @@ def generate_launch_description():
         DeclareLaunchArgument('params', default_value=default_params),
         DeclareLaunchArgument('controller', default_value='kestrel',
                               description='kestrel (Kestrel Pure Pursuit) or rpp (Nav2 RPP)'),
+        DeclareLaunchArgument('zones', default_value='true',
+                              description='keepout + speed zones (costmap filters)'),
         DeclareLaunchArgument('log_level', default_value='info'),
         OpaqueFunction(function=_nodes),
     ])

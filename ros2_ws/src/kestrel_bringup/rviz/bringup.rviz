@@ -46,6 +46,24 @@ Visualization Manager:
       Color: 34; 217; 94
       Line Style: Billboards
       Line Width: 0.05
+    - Class: rviz_default_plugins/Map
+      Name: Keepout zone
+      Enabled: true
+      Topic:
+        Value: /keepout_filter_mask
+        Durability Policy: Transient Local
+      Color Scheme: costmap
+      Alpha: 0.45
+      Draw Behind: false
+    - Class: rviz_default_plugins/Map
+      Name: Speed zones
+      Enabled: true
+      Topic:
+        Value: /speed_filter_mask
+        Durability Policy: Transient Local
+      Color Scheme: raw
+      Alpha: 0.25
+      Draw Behind: false
     - Class: rviz_default_plugins/Path
       Name: Local plan
       Enabled: true

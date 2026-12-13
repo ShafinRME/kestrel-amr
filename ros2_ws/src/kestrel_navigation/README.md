@@ -16,3 +16,21 @@ Scored check: `kestrel_gazebo/tools/nav_check.py` (5 pick stations, ground truth
 
 **Status:** Day 7 (Nav2 + RPP). Day 8: the custom Kestrel Pure Pursuit controller plugin; Day 9: keepout and
 speed zones.
+
+## Zones (Day 9)
+
+Keepout and speed zones live in [`config/zones.yaml`](config/zones.yaml). After editing it:
+
+```
+python3 ros2_ws/src/kestrel_navigation/tools/make_zone_masks.py   # rewrites maps/*_mask.*
+```
+
+| Zone | Rule |
+|---|---|
+| spill (world `wet_patch`) | keepout: lethal core = spill + 0.45 m (robot radius + 10 cm), 0.6 m graded band |
+| picking aisles | 60 % speed |
+| dock approach | 40 % speed |
+
+The keepout filter is in the global costmap (planner), the speed filter in the local costmap
+(5 Hz, so the limit applies within ~0.1 m of entering a zone). `zones:=false` turns them off.
+Scored check: `scripts/day09_zone_test.sh` / `zone_check.py`. Design: [ADR 0009](../../../docs/adr/0009-keepout-and-speed-zones.md).
