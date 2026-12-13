@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (Day 7, after v0.1)
+- EKF ran ahead of the wheels (1.08 m in 4 m) when the sim was slowed by the Gazebo GUI + RViz: late wheel
+  odometry was dropped. `smooth_lagged_data: true`, `history_length: 2.0`, 20 Hz; AMCL motion noise back
+  to 0.1. Verified with the mission under GUI load: 5/5, AMCL 1.7-3.2 cm.
+
 ## [0.1.0] - 2026-12-13 "First steps"
 
 ### Added (Day 7)

@@ -20,13 +20,13 @@ amcl:
     recovery_alpha_fast: 0.0
     recovery_alpha_slow: 0.0
 
-    # Motion model noise. Small: the EKF odometry is good (Day 5: 0.26 deg heading error, Day 6:
-    # 0.20 m over 73 m). Day 7: 0.1 let particles spread along the aisles during Nav2 runs.
-    alpha1: 0.05    # rotation noise from rotation
-    alpha2: 0.05    # rotation noise from translation
-    alpha3: 0.05    # translation noise from translation
-    alpha4: 0.05    # translation noise from rotation
-    alpha5: 0.05
+    # Motion model noise. Day 7: 0.05 made AMCL follow an odometry error (EKF lag under load) for 0.8 m;
+    # back to 0.1 so the scan can pull the estimate back. The aisle fix is the sharper sensor model below.
+    alpha1: 0.1     # rotation noise from rotation
+    alpha2: 0.1     # rotation noise from translation
+    alpha3: 0.1     # translation noise from translation
+    alpha4: 0.1     # translation noise from rotation
+    alpha5: 0.1
 
     # Sensor model: likelihood field (distance to the nearest wall in the map).
     laser_model_type: likelihood_field
