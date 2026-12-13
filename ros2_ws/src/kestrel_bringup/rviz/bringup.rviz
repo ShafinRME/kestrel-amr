@@ -54,6 +54,14 @@ Visualization Manager:
       Color: 245; 158; 11
       Line Style: Billboards
       Line Width: 0.04
+    - Class: rviz_default_plugins/PointStamped
+      Name: Lookahead point
+      Enabled: true
+      Topic:
+        Value: /lookahead_point
+      Color: 236; 72; 153
+      Radius: 0.08
+      History Length: 1
     - Class: rviz_default_plugins/Polygon
       Name: Footprint
       Enabled: true
