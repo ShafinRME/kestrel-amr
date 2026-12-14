@@ -6,13 +6,14 @@ find_package(ament_cmake REQUIRED)
 # Install whichever resource folders exist (added as the package is built out).
 # EXISTS is checked at configure time, so re-configure whenever a folder is added or removed.
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR})
-foreach(folder config launch params worlds maps behavior_trees rviz)
+foreach(folder config launch params worlds maps behavior_trees rviz models)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${folder})
     install(DIRECTORY ${folder} DESTINATION share/${PROJECT_NAME})
   endif()
 endforeach()
 
-install(PROGRAMS scripts/generate_warehouse.py tools/drive_check.py tools/zone_check.py tools/ekf_check.py
+install(PROGRAMS scripts/generate_warehouse.py scripts/make_apriltag_textures.py
+  tools/drive_check.py tools/zone_check.py tools/tag_check.py tools/ekf_check.py
   tools/map_tour.py tools/amcl_check.py tools/nav_check.py
   DESTINATION lib/${PROJECT_NAME})
 
@@ -26,6 +27,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_generate_warehouse test/test_generate_warehouse.py)
   ament_add_pytest_test(test_nav_check test/test_nav_check.py)
   ament_add_pytest_test(test_zone_check test/test_zone_check.py)
+  ament_add_pytest_test(test_tag_check test/test_tag_check.py)
 endif()
 
 ament_package()
