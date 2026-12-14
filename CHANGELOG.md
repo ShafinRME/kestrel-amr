@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added (Day 10)
+- **AprilTags** (36h11) in the generated world: tag 0 above the dock, tags 1-4 on rack ends (textured OBJ
+  quads, `make_apriltag_textures.py`); world/map otherwise unchanged.
+- `kestrel_perception`: `apriltag_ros` on the front camera + `tag_localizer` (robot pose on the map from
+  known tags -> `/tag_pose`, size-scaled range limit). Starts with bringup when the camera is on; RViz arrow.
+- `tag_check.py`: 7 viewpoints scored on ground truth: 0.7-3.4 cm, <= 0.8 deg, 100 % of frames; the
+  out-of-range tag is correctly ignored. 13 new tests. ADR 0010.
+
+### Fixed (Day 10)
+- Gazebo could not resolve `model://kestrel_gazebo/...` (per-package install prefixes).
+
 ### Added (Day 9)
 - **Keepout and speed zones** with Nav2 costmap filters, defined in `kestrel_navigation/config/zones.yaml`:
   the world's wet-floor spill is a keepout (lethal core incl. robot radius + graded band), picking aisles 60 %,

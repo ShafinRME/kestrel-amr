@@ -54,6 +54,7 @@ class Layout:
     stations: list = field(default_factory=list)
     pillars: list = field(default_factory=list)
     clutter: list = field(default_factory=list)
+    tags: list = field(default_factory=list)
 
 
 def build_layout(seed=7, length=22.0, width=16.0, rows=4, racks_per_row=2, rack_length=4.5,
@@ -147,6 +148,17 @@ def build_layout(seed=7, length=22.0, width=16.0, rows=4, racks_per_row=2, rack_
         if any(cand.overlaps(Box(**c), 0.6) for c in layout.clutter):
             continue
         layout.clutter.append(asdict(cand))
+    # AprilTags (36h11), placed last so they never change the random clutter. 'yaw' is the tag's
+    # outward normal; z is the tag centre. Tag 0 on the wall above the dock, for docking; tags
+    # 1..rows on the west ends of the first rack column, facing the staging area.
+    tag_z = 0.3          # the camera is ~0.11 m above the floor: keep tags low
+    layout.tags.append({'id': 0, 'size': 0.3, 'x': round(-half_l + 0.003, 3), 'y': 0.0,
+                        'z': 0.6, 'yaw': 0.0, 'mount': 'dock wall'})
+    for r in range(rows):
+        rack = layout.racks[r * racks_per_row]
+        layout.tags.append({'id': r + 1, 'size': 0.2,
+                            'x': round(rack['x'] - rack['sx'] / 2 - 0.003, 3), 'y': rack['y'],
+                            'z': tag_z, 'yaw': round(math.pi, 4), 'mount': rack['name']})
     return layout
 
 
@@ -196,6 +208,20 @@ def _loose(c):
             f'<iyy>{iyy:.4f}</iyy><izz>{izz:.4f}</izz></inertia></inertial>'
             f'<collision name="c">{g}</collision><visual name="v">{g}{_mat(rgb)}</visual>'
             f'</link></model>')
+
+
+def _tag(t):
+    """Return an AprilTag model: a textured unit quad facing +x, black square = size."""
+    edge = round(t['size'] * 10 / 8, 4)       # texture = 8 tag cells + 1 white cell each side
+    tex = f'model://kestrel_gazebo/models/apriltags/tag36_11_{t["id"]:05d}.png'
+    return (f'<model name="apriltag_{t["id"]}"><static>true</static>'
+            f'<pose>{t["x"]} {t["y"]} {t["z"]} 0 0 {t["yaw"]}</pose><link name="link">'
+            f'<visual name="v"><geometry><mesh>'
+            f'<uri>model://kestrel_gazebo/models/apriltags/unit_quad.obj</uri>'
+            f'<scale>1 {edge} {edge}</scale></mesh></geometry>'
+            f'<material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>'
+            f'<pbr><metal><albedo_map>{tex}</albedo_map><roughness>1.0</roughness>'
+            f'<metalness>0.0</metalness></metal></pbr></material></visual></link></model>')
 
 
 def _marking(name, x, y, sx, sy, rgb):
@@ -265,6 +291,7 @@ def to_sdf(layout, name):
     out.append(_static_box('dock', round(d['x'] - 0.75, 3), d['y'], 0.15, 0.3, 0.6, 0.3,
                            '0.13 0.85 0.37'))
     out.append(_marking('dock_target', d['x'], d['y'], 0.9, 0.7, '0.13 0.60 0.30'))
+    out += [_tag(t) for t in layout.tags]
     out.append('</world>\n</sdf>\n')
     return '\n'.join(out)
 
@@ -285,7 +312,9 @@ def main(argv=None):
     with open(a.out + '.layout.json', 'w') as f:
         json.dump(asdict(layout), f, indent=1)
     print(f'{a.out}.sdf: {len(layout.racks)} racks, {len(layout.stations)} pick stations, '
-          f'{len(layout.pillars)} pillars, {len(layout.clutter)} clutter, wet patch at '
+          f'{len(layout.pillars)} pillars, {len(layout.clutter)} clutter, '
+          f'{len(layout.tags)} tags, '
+          'wet patch at '
           f'({layout.wet_patch["x"]}, {layout.wet_patch["y"]})')
     return 0
 

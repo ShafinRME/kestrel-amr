@@ -12,11 +12,16 @@ foreach(folder config launch params worlds maps behavior_trees rviz)
   endif()
 endforeach()
 
+install(PROGRAMS scripts/tag_localizer.py DESTINATION lib/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   set(ament_cmake_copyright_FOUND TRUE)
   list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_xmllint)  # schema download is flaky; package.xml is validated by colcon and rosdep
   ament_lint_auto_find_test_dependencies()
+
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_tag_localizer test/test_tag_localizer.py)
 endif()
 
 ament_package()

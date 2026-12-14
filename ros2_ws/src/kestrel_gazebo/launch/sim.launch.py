@@ -103,8 +103,10 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='-8.0', description='spawn x (warehouse start)'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        # Lets Gazebo find package:// resources of kestrel_description
+        # Lets Gazebo find package:// resources of kestrel_description and
+        # model://kestrel_gazebo/... (AprilTag meshes, textures): each package has its own prefix.
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.dirname(description_share)),
+        AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.dirname(gazebo_share)),
         gazebo,
         robot_state_publisher,
         bridge,

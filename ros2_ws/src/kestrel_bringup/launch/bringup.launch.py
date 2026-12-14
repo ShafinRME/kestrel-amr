@@ -7,7 +7,7 @@ One entry point for Kestrel: simulation, hardware or bag replay, with mapping or
     ros2 launch kestrel_bringup bringup.launch.py zones:=false            no keepout / speed zones
     ros2 launch kestrel_bringup bringup.launch.py slam:=true              sim, build a new map
     ros2 launch kestrel_bringup bringup.launch.py world:=seed_42          generated world (SLAM)
-    ros2 launch kestrel_bringup bringup.launch.py gui:=false camera:=false   light-weight run
+    ros2 launch kestrel_bringup bringup.launch.py gui:=false camera:=false   light run, no tags
     ros2 launch kestrel_bringup bringup.launch.py mode:=replay bag:=<dir>  re-run on a recording
     ros2 launch kestrel_bringup bringup.launch.py mode:=hw                 real robot (Day 15+)
 
@@ -113,6 +113,10 @@ def _setup(context):
         actions.append(TimerAction(period=float(cfg['nav_delay']), actions=[
             _include('kestrel_navigation', 'navigation.launch.py', use_sim_time=st,
                      controller=cfg['controller'], zones=cfg['zones'])]))
+
+    # AprilTag perception needs the camera (camera:=false runs save CPU and skip it).
+    if cfg['camera'] == 'true' and mode != 'hw':
+        actions.append(_include('kestrel_perception', 'perception.launch.py', use_sim_time=st))
 
     if cfg['rviz'] == 'true':
         rviz_cfg = os.path.join(get_package_share_directory('kestrel_bringup'), 'rviz',
