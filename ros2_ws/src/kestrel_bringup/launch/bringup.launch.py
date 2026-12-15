@@ -112,7 +112,8 @@ def _setup(context):
     if cfg['nav'] == 'true' and mode != 'replay':
         actions.append(TimerAction(period=float(cfg['nav_delay']), actions=[
             _include('kestrel_navigation', 'navigation.launch.py', use_sim_time=st,
-                     controller=cfg['controller'], zones=cfg['zones'])]))
+                     controller=cfg['controller'], zones=cfg['zones']),
+            _include('kestrel_mission', 'mission.launch.py', use_sim_time=st)]))
 
     # AprilTag perception needs the camera (camera:=false runs save CPU and skip it).
     if cfg['camera'] == 'true' and mode != 'hw':

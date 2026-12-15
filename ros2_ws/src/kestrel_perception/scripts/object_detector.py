@@ -18,6 +18,7 @@ The model is trained by ml/train_yolo.py on auto-labelled Gazebo images (ml/ is 
 import json
 import os
 import sys
+import time
 
 import numpy as np
 
@@ -164,12 +165,12 @@ def main():
             if self.k is None:
                 return
             rgb = np.frombuffer(msg.data, np.uint8).reshape(msg.height, msg.width, 3)
-            t0 = self.get_clock().now()
+            t0 = time.perf_counter()
             img, scale, px, py = letterbox(rgb, self.size)
             x = img.astype(np.float32).transpose(2, 0, 1)[None] / 255.0
             out = self.session.run(None, {self.input.name: x})[0]
             dets = decode(out, self.conf, self.iou_t, scale, px, py, msg.width, msg.height)
-            self.times.append((self.get_clock().now() - t0).nanoseconds * 1e-6)
+            self.times.append((time.perf_counter() - t0) * 1e3)   # wall ms, not sim time
             depth = None
             if self.depth is not None and \
                     abs(Time.from_msg(self.depth.header.stamp).nanoseconds -
