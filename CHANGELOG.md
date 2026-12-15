@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (Day 11)
+- **Precise docking:** `kestrel_interfaces/Dock` action and `dock_server` (`/kestrel/dock`): Nav2 staging,
+  visual servo on tag 5 (new, on the dock face) to a pre-dock pose with a two-mode go-to-pose law, blind final
+  approach on odometry, undock; LiDAR corridor check while Nav2 is idle. Starts with perception.
+- `dock_check.py`: 4/4 trials, gap 0.9-2.2 cm, lateral <= 0.3 cm, yaw <= 0.4 deg. 13 new tests. ADR 0011.
+
 ### Added (Day 10)
 - **AprilTags** (36h11) in the generated world: tag 0 above the dock, tags 1-4 on rack ends (textured OBJ
   quads, `make_apriltag_textures.py`); world/map otherwise unchanged.

@@ -16,6 +16,6 @@ apriltag:
       debug: false
     pose_estimation_method: "pnp"
     tag:
-      ids: [0, 1, 2, 3, 4]
-      frames: [tag_0, tag_1, tag_2, tag_3, tag_4]
-      sizes: [0.3, 0.2, 0.2, 0.2, 0.2]
+      ids: [0, 1, 2, 3, 4, 5]
+      frames: [tag_0, tag_1, tag_2, tag_3, tag_4, tag_5]
+      sizes: [0.3, 0.2, 0.2, 0.2, 0.2, 0.16]   # 5: dock face

@@ -12,7 +12,7 @@ foreach(folder config launch params worlds maps behavior_trees rviz)
   endif()
 endforeach()
 
-install(PROGRAMS scripts/tag_localizer.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/tag_localizer.py scripts/dock_server.py DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -22,6 +22,7 @@ if(BUILD_TESTING)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_tag_localizer test/test_tag_localizer.py)
+  ament_add_pytest_test(test_dock_server test/test_dock_server.py)
 endif()
 
 ament_package()

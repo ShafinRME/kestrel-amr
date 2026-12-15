@@ -42,7 +42,7 @@ def tag_image(tag_id):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('--ids', type=int, nargs='+', default=[0, 1, 2, 3, 4])
+    ap.add_argument('--ids', type=int, nargs='+', default=[0, 1, 2, 3, 4, 5])
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                   '..', 'models', 'apriltags'))
     a = ap.parse_args(argv)
