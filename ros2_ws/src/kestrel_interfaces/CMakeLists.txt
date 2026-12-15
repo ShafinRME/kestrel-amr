@@ -13,6 +13,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Mission.msg"
   "srv/SetMode.srv"
   "action/ExecuteMission.action"
+  "action/Dock.action"
   DEPENDENCIES std_msgs geometry_msgs sensor_msgs
 )
 

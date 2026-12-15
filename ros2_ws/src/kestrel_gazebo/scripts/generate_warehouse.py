@@ -154,6 +154,9 @@ def build_layout(seed=7, length=22.0, width=16.0, rows=4, racks_per_row=2, rack_
     tag_z = 0.3          # the camera is ~0.11 m above the floor: keep tags low
     layout.tags.append({'id': 0, 'size': 0.3, 'x': round(-half_l + 0.003, 3), 'y': 0.0,
                         'z': 0.6, 'yaw': 0.0, 'mount': 'dock wall'})
+    # Tag 5 on the dock's front face, level with the camera, for the final docking approach.
+    layout.tags.append({'id': 5, 'size': 0.16, 'x': round(layout.dock['x'] - 0.6 + 0.003, 3),
+                        'y': 0.0, 'z': 0.15, 'yaw': 0.0, 'mount': 'dock face'})
     for r in range(rows):
         rack = layout.racks[r * racks_per_row]
         layout.tags.append({'id': r + 1, 'size': 0.2,

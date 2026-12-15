@@ -1,0 +1,17 @@
+# Dock at (or undock from) the charger. Served by dock_server at /kestrel/dock.
+# Docking: Nav2 to a staging pose in front of the dock, visual servo on the dock-face AprilTag to a
+# pre-dock pose, then a short blind final approach on odometry (the camera is too close to see).
+
+# ---- Goal ----
+bool undock false              # true: back straight out of the dock instead
+---
+# ---- Result ----
+bool success
+string message                 # e.g. "docked" or "aborted: obstacle in the approach corridor"
+float32 lateral_error_m        # last tag-measured errors at the pre-dock pose
+float32 yaw_error_rad
+float32 total_time_s
+---
+# ---- Feedback ----
+string phase                   # STAGING | SEARCHING | APPROACHING | FINAL | UNDOCKING
+float32 distance_to_dock_m     # robot front to dock face, -1 if unknown

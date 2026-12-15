@@ -3,7 +3,8 @@ AprilTag perception: apriltag_ros on the front camera + tag_localizer (robot pos
 
     ros2 launch kestrel_perception perception.launch.py [use_sim_time:=true]
 
-Publishes /detections (apriltag_msgs), TF camera_optical_link -> tag_<id>, and /tag_pose.
+Publishes /detections (apriltag_msgs), TF camera_optical_link -> tag_<id>, and /tag_pose, and
+serves /kestrel/dock (kestrel_interfaces/Dock: precise docking on the dock-face tag).
 """
 import os
 
@@ -26,5 +27,7 @@ def generate_launch_description():
              remappings=[('image_rect', '/camera/image'),
                          ('camera_info', '/camera/camera_info')]),
         Node(package='kestrel_perception', executable='tag_localizer.py', name='tag_localizer',
+             output='screen', parameters=[{'use_sim_time': sim_time}]),
+        Node(package='kestrel_perception', executable='dock_server.py', name='dock_server',
              output='screen', parameters=[{'use_sim_time': sim_time}]),
     ])
