@@ -27,3 +27,14 @@ ros2 action send_goal --feedback /kestrel/dock kestrel_interfaces/action/Dock "{
 STAGING (Nav2) -> SEARCHING (tag 5 on the dock face) -> APPROACHING (visual servo to 0.35 m out)
 -> FINAL (straight on odometry). Result: gap 0.9-2.2 cm, lateral <= 0.3 cm, yaw <= 0.4 deg.
 Scored check: `scripts/day11_dock_test.sh`. Design: [ADR 0011](../../../docs/adr/0011-precise-docking.md).
+
+## Box and pallet detection (Day 12)
+
+```
+ros2 topic echo /objects/detections        # vision_msgs/Detection3DArray in the map frame
+ros2 run rqt_image_view rqt_image_view /objects/image
+```
+
+YOLO11n trained on auto-labelled sim images ([ml/](ml/README.md), AGPL-3.0), run with ONNX Runtime
+(29 ms/frame on CPU). Held-out world mAP50 0.978; scored check recall 1.00, precision 1.00, 1 cm.
+Design: [ADR 0012](../../../docs/adr/0012-yolo-object-detection.md).

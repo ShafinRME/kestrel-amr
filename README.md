@@ -83,7 +83,7 @@ ros2 run kestrel_gazebo nav_check.py --layout \
 - [x] Day 4: Gazebo sensors (LiDAR, IMU, RGB-D) + ros2_control diff drive
 - [x] Day 5–6: procedural warehouse worlds, EKF, SLAM, AMCL
 - [x] Day 7: Nav2 navigation, **v0.1**: 5/5 pick stations, 6–12 cm, no contact
-- [ ] Day 8–14: custom controller (Day 8 ✅ [Kestrel Pure Pursuit](ros2_ws/src/kestrel_controller)), zones (Day 9 ✅), AprilTag localization (Day 10 ✅), precise docking (Day 11 ✅), perception and ML, missions, benchmarks, **v0.5**
+- [ ] Day 8–14: custom controller (Day 8 ✅ [Kestrel Pure Pursuit](ros2_ws/src/kestrel_controller)), zones (Day 9 ✅), AprilTag localization (Day 10 ✅), precise docking (Day 11 ✅), YOLO box/pallet detection (Day 12 ✅), perception and ML, missions, benchmarks, **v0.5**
 - [ ] Day 15–20: hardware bench, Mission Control, showcase site, **v1.0**
 
 ## Docs
