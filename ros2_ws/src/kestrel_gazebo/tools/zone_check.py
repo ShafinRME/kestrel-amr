@@ -107,6 +107,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--layout', required=True)
     ap.add_argument('--zones', default='')
+    ap.add_argument('--leg-wall-timeout', type=float, default=600.0,
+                    help='real seconds per leg: beyond this the simulation has stalled')
     ap.add_argument('--leg-timeout', type=float, default=200.0, help='sim seconds per leg')
     a = ap.parse_args(argv)
     with open(a.layout) as f:
@@ -159,6 +161,11 @@ def main(argv=None):
         nav.goToPose(make_pose(nav, gx, gy, gyaw))
         timed_out = False
         while not nav.isTaskComplete():
+            if time.time() - wall0 > a.leg_wall_timeout:
+                # Sim time stopped (Gazebo stalled): cancelling would wait on the frozen clock too.
+                print(f'[{name}] SIM STALLED: no result after {a.leg_wall_timeout:.0f} s real '
+                      'time. ZONE CHECK FAIL', flush=True)
+                return 3
             if (nav.get_clock().now() - t0).nanoseconds * 1e-9 > a.leg_timeout:
                 nav.cancelTask()
                 timed_out = True

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added (Day 12)
+- **Box and pallet detection:** synthetic randomized worlds + depth-verified auto-labeller (750 images),
+  YOLO11n fine-tuned on CPU (held-out world: mAP50 0.978), exported to ONNX. `object_detector` runs it with
+  ONNX Runtime (29 ms/frame) and publishes `/objects/detections` with map positions from depth.
+  `detection_check.py`: recall 1.00, precision 1.00, 1 cm error in the normal warehouse. ADR 0012.
+- `kestrel_perception/ml/` is AGPL-3.0 (Ultralytics); the rest of the repo stays MIT.
+- Test tools: wall-clock stall guard in nav/zone checks.
+
 ### Added (Day 11)
 - **Precise docking:** `kestrel_interfaces/Dock` action and `dock_server` (`/kestrel/dock`): Nav2 staging,
   visual servo on tag 5 (new, on the dock face) to a pre-dock pose with a two-mode go-to-pose law, blind final

@@ -12,7 +12,13 @@ foreach(folder config launch params worlds maps behavior_trees rviz)
   endif()
 endforeach()
 
-install(PROGRAMS scripts/tag_localizer.py scripts/dock_server.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/tag_localizer.py scripts/dock_server.py scripts/object_detector.py
+  scripts/camera_geometry.py DESTINATION lib/${PROJECT_NAME})
+
+# Trained detector (ml/ is AGPL-3.0, see ml/README.md)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ml/models)
+  install(DIRECTORY ml/models DESTINATION share/${PROJECT_NAME}/ml)
+endif()
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -23,6 +29,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_tag_localizer test/test_tag_localizer.py)
   ament_add_pytest_test(test_dock_server test/test_dock_server.py)
+  ament_add_pytest_test(test_object_detector test/test_object_detector.py)
+  ament_add_pytest_test(test_capture_dataset test/test_capture_dataset.py)
 endif()
 
 ament_package()
