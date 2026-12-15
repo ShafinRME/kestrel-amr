@@ -1,0 +1,7 @@
+# Extra named poses for missions (map frame), on top of what the world layout gives:
+#   rack faces  A1-N ... D2-S   (layout "stations")
+#   dock_A      the charger (DOCK / UNDOCK target; the dock server knows the exact geometry)
+#   staging     the spawn pose in front of the dock
+# Inspection spots face a known object ~2.2 m away, for VERIFY_ITEM.
+inspect_box_4: {x: -6.73, y: -1.67, yaw: -2.38}   # faces box_4 2.2 m away
+inspect_box_6: {x: -6.59, y: 1.41, yaw: 2.42}   # faces box_6 2.2 m away

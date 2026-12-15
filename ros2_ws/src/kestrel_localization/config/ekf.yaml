@@ -2,7 +2,8 @@
 # Output: /odometry/filtered and TF odom -> base_footprint (diff_drive_controller no longer publishes it).
 #
 # Why these inputs (each row is x y z, roll pitch yaw, vx vy vz, vroll vpitch vyaw, ax ay az):
-#  - wheels: forward speed vx, and vy = 0 (a differential drive cannot slide sideways: a strong constraint).
+#  - wheels: x, y position (Day 13, see below), forward speed vx, and vy = 0 (a differential drive
+#    cannot slide sideways: a strong constraint).
 #    Wheel yaw rate is fused too, but the IMU wins it because its covariance is far smaller.
 #  - IMU: yaw rate only. A gyro measures rotation directly, so it is right even when the wheels slip.
 #    Accelerations are not fused: double-integrating a cheap accelerometer drifts faster than wheels.
@@ -18,6 +19,10 @@ ekf_filter_node:
     sensor_timeout: 0.5
     smooth_lagged_data: true
     history_length: 2.0
+    # Day 13: with the camera, AprilTags, YOLO and the mission manager running the sim drops to
+    # ~0.4x and the velocity-only EKF still ran 20 % ahead of the (exact) wheels; AMCL could not
+    # always pull it back and Nav2 stopped 2 m short of a shelf. Fusing the wheel odometry's x, y
+    # as well anchors the EKF to the wheels: it can no longer integrate past them.
     two_d_mode: true                 # floor robot: z, roll, pitch fixed at 0
     publish_tf: true
     print_diagnostics: true
@@ -28,7 +33,7 @@ ekf_filter_node:
     world_frame: odom                # this EKF is the continuous (local) estimate; SLAM adds map -> odom on Day 6
 
     odom0: /diff_drive_controller/odom
-    odom0_config: [false, false, false,
+    odom0_config: [true,  true,  false,
                    false, false, false,
                    true,  true,  false,
                    false, false, true,

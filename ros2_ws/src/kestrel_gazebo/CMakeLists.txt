@@ -13,7 +13,8 @@ foreach(folder config launch params worlds maps behavior_trees rviz models)
 endforeach()
 
 install(PROGRAMS scripts/generate_warehouse.py scripts/make_apriltag_textures.py
-  tools/drive_check.py tools/zone_check.py tools/tag_check.py tools/dock_check.py tools/detection_check.py tools/ekf_check.py
+  tools/drive_check.py tools/zone_check.py tools/tag_check.py tools/dock_check.py
+  tools/detection_check.py tools/mission_check.py tools/ekf_check.py
   tools/map_tour.py tools/amcl_check.py tools/nav_check.py
   DESTINATION lib/${PROJECT_NAME})
 
@@ -30,6 +31,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_tag_check test/test_tag_check.py)
   ament_add_pytest_test(test_dock_check test/test_dock_check.py)
   ament_add_pytest_test(test_detection_check test/test_detection_check.py)
+  ament_add_pytest_test(test_mission_check test/test_mission_check.py)
 endif()
 
 ament_package()

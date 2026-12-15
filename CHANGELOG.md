@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added (Day 13)
+- **Mission manager** (`kestrel_mission`): `/kestrel/execute_mission` runs GOTO / DOCK / UNDOCK / VERIFY_ITEM /
+  WAIT missions with up-front validation, per-step feedback and ETA, cancel, latched ESTOP via
+  `/kestrel/set_mode`, and `/kestrel/robot_state`. `send_mission.py` CLI. Starts with bringup.
+- `mission_check.py`: 5/5 (typo, 7-step job with dock, missing item, cancel, ESTOP). ADR 0013.
+
+### Fixed (Day 13)
+- EKF ran 9-21 % ahead of the wheels under full camera + YOLO load (robot stopped 2 m short of a shelf):
+  wheel odometry x, y now fused too; EKF error <= 3 cm over a 9 m drive.
+- object_detector timed inference with sim time (logged 0.0 ms).
+
 ### Added (Day 12)
 - **Box and pallet detection:** synthetic randomized worlds + depth-verified auto-labeller (750 images),
   YOLO11n fine-tuned on CPU (held-out world: mAP50 0.978), exported to ONNX. `object_detector` runs it with

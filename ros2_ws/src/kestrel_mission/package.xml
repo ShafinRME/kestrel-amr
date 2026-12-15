@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>kestrel_mission</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>Kestrel AMR: Mission manager lifecycle node, ExecuteMission action server, BT nodes</description>
   <maintainer email="shafin.rmedu@gmail.com">Md. Shafin Ahmed</maintainer>
   <license>MIT</license>
@@ -10,7 +10,17 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <exec_depend>kestrel_interfaces</exec_depend>
+  <exec_depend>kestrel_gazebo</exec_depend>
+  <exec_depend>kestrel_perception</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>vision_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
 
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
