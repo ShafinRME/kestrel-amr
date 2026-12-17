@@ -98,13 +98,35 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 .mapimg{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
 .mapimg img{width:100%;border-radius:10px;border:1px solid var(--border);image-rendering:pixelated;background:#fff}
 @media(max-width:900px){.mapimg{grid-template-columns:1fr}}
+
+.rp{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media(max-width:900px){.rp{grid-template-columns:1fr}}
+.rp .stage{padding:14px}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.ctrl button,.ctrl select{font:600 13px Inter,system-ui,sans-serif;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer}
+.ctrl button:hover,.ctrl select:hover{border-color:var(--accent)}
+.ctrl button.on{background:var(--accent);color:#04202A;border-color:var(--accent)}
+.ctrl input[type=range]{flex:1;min-width:160px;accent-color:#22D3EE}
+.ctrl .tm{font:13px var(--mono);color:var(--muted);min-width:110px;text-align:right}
+.hud{padding:16px;display:flex;flex-direction:column;gap:12px}
+.hud .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.hud .row span:first-child{color:var(--muted)}
+.hud .row b{font:600 14px var(--mono)}
+.mode{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--mono);padding:4px 9px;border-radius:999px;background:rgba(34,197,94,.12);color:var(--ok)}
+.mode.DOCKING{background:rgba(34,211,238,.12);color:var(--accent)}.mode.IDLE{background:rgba(148,163,184,.12);color:var(--muted)}.mode.ESTOP,.mode.FAULT{background:rgba(239,68,68,.12);color:var(--fault)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.steps li{font:12.5px var(--mono);padding:6px 8px;border-radius:6px;cursor:pointer;color:var(--muted);border:1px solid transparent}
+.steps li:hover{border-color:var(--border)}
+.steps li.cur{background:var(--surface2);color:var(--text);border-color:rgba(167,139,250,.5)}
+.steps li i{font-style:normal;color:var(--plan);margin-right:6px}
+.rpnote{font-size:13px;color:var(--muted);margin-top:10px}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="#22D3EE" stroke-width="3"/><path d="M16 8 L23 20 L16 17 L9 20Z" fill="#22D3EE"/></svg>KESTREL</a>
   <div class="links">
-    <a href="#results">Results</a><a href="#architecture">Architecture</a><a href="#build">Build log</a><a href="#lessons">Lessons</a>
+    <a href="#replay">Replay</a><a href="#results">Results</a><a href="#architecture">Architecture</a><a href="#build">Build log</a><a href="#lessons">Lessons</a>
     <a class="gh" href="https://github.com/ShafinRME/kestrel-amr">GitHub ↗</a>
   </div>
 </div></nav>
@@ -117,7 +139,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
       sensor fusion, mapping, navigation with my own C++ controller, AprilTag docking, a YOLO detector trained on
       synthetic data, and a mission manager. Every number on this page was measured against simulator ground truth by an automated check.</p>
     <div class="btns">
-      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn primary" href="#replay">▶ Watch a recorded run</a>
+      <a class="btn" href="#results">Results</a>
       <a class="btn" href="https://github.com/ShafinRME/kestrel-amr">Source code ↗</a>
       <a class="btn" href="https://github.com/ShafinRME/kestrel-amr/tree/main/docs/adr">Design decisions ↗</a>
     </div>
@@ -138,6 +161,45 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
     </div>
   </div>
 </div></header>
+
+<section id="replay"><div class="wrap">
+  <div class="eyebrow">Replay</div>
+  <h2>Watch the robot work, from a real recorded run</h2>
+  <p class="sub">These are not animations. A recorder node logged the simulated robot's true pose, its own estimate, Nav2's plan, the LiDAR and YOLO detections while it ran, and this player draws them back.</p>
+  <div class="rp">
+    <div class="card stage">
+      <canvas id="rpc" width="880" height="640" aria-label="Replay of a recorded robot run"></canvas>
+      <div class="ctrl">
+        <button id="rpPlay" aria-label="Play or pause">▶ Play</button>
+        <input id="rpSeek" type="range" min="0" max="0" value="0" aria-label="Seek">
+        <span class="tm" id="rpTime">0.0 s</span>
+      </div>
+      <div class="ctrl">
+        <select id="rpRun" aria-label="Choose a run"></select>
+        <span style="color:var(--muted);font-size:13px">speed</span>
+        <button data-sp="1">1×</button><button data-sp="4" class="on">4×</button><button data-sp="10">10×</button>
+      </div>
+      <div class="legend">
+        <span><b style="background:#22D3EE"></b>robot (ground truth)</span>
+        <span><b style="background:transparent;border:2px solid #E2E8F0"></b>robot's own estimate</span>
+        <span><b style="background:#A78BFA"></b>Nav2 plan</span>
+        <span><b style="background:rgba(34,211,238,.6)"></b>LiDAR</span>
+        <span><b style="background:#F472B6"></b>YOLO detections</span>
+      </div>
+    </div>
+    <div class="card hud">
+      <div class="row"><span>Mode</span><span class="mode" id="hMode">IDLE</span></div>
+      <div class="row"><span>Step</span><b id="hStep">–</b></div>
+      <div class="row"><span>Sim time</span><b id="hT">0.0 s</b></div>
+      <div class="row"><span>Driven</span><b id="hDist">0.0 m</b></div>
+      <div class="row"><span>Localization error</span><b id="hErr">–</b></div>
+      <div class="row"><span>Detections in view</span><b id="hDet">0</b></div>
+      <div style="font:600 12px var(--mono);color:var(--muted);letter-spacing:.08em;margin-top:4px">MISSION STEPS · click to jump</div>
+      <ul class="steps" id="hSteps"></ul>
+      <div class="rpnote" id="hNote"></div>
+    </div>
+  </div>
+</div></section>
 
 <section id="results"><div class="wrap">
   <div class="eyebrow">Proof</div>
@@ -202,8 +264,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
   <h2>Where it stands</h2>
   <p class="sub">Honest status: what is finished, what is being built this week, and what comes later.</p>
   <div class="road">
-    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager · 13 merged PRs · v0.1 tagged</div>
-    <div class="card"><span class="pill next">THIS WEEK</span>Replay player on this page (recorded runs, no ROS needed) · randomized benchmark (success rate over many missions) · v1.0 release with Docker one-command start</div>
+    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager, run recorder + replay player on this page · v0.1 tagged</div>
+    <div class="card"><span class="pill next">THIS WEEK</span>Randomized benchmark (success rate over many missions) · demo video · v1.0 release with Docker one-command start</div>
     <div class="card"><span class="pill later">LATER</span>ESP32 + micro-ROS hardware bench (real IMU and encoder motor) · live mission-control web app over foxglove_bridge</div>
   </div>
 </div></section>
@@ -235,13 +297,13 @@ document.getElementById('days').innerHTML = DAYS.map(x=>`
   <div class="lk"><a href="${REPO}/pull/${x.pr}">Pull request #${x.pr} ↗</a><a href="${REPO}/blob/main/docs/adr/${x.adr}.md">Design decision ↗</a></div></div>`).join('');
 
 // ---- warehouse map from the real world layout ----
-const cv=document.getElementById('map'), g=cv.getContext('2d'), tip=document.getElementById('tip');
+const cv=document.getElementById('map');let g=cv.getContext('2d');const tip=document.getElementById('tip');
 const ZONES=[{n:'picking aisle south · 60 % speed',r:[-2.4,-4.3,9.0,-2.1]},{n:'picking aisle north · 60 % speed',r:[-2.4,2.1,9.0,4.3]},{n:'dock approach · 40 % speed',r:[-11.0,-1.5,-8.8,1.5]}];
 let L=null, hits=[];
 const W=cv.width,H=cv.height, S=Math.min(W/22.6,H/16.6);
 const X=x=>W/2+x*S, Y=y=>H/2-y*S;
 function rect(cx,cy,sx,sy,yaw,fill,stroke){g.save();g.translate(X(cx),Y(cy));g.rotate(-(yaw||0));g.fillStyle=fill;g.fillRect(-sx*S/2,-sy*S/2,sx*S,sy*S);if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.strokeRect(-sx*S/2,-sy*S/2,sx*S,sy*S)}g.restore()}
-function draw(t){
+function drawWorld(){
   g.clearRect(0,0,W,H);
   // grid
   g.strokeStyle='rgba(148,163,184,.07)';g.lineWidth=1;
@@ -259,6 +321,9 @@ function draw(t){
   L.stations.forEach(s=>{g.save();g.translate(X(s.x),Y(s.y));g.rotate(-s.yaw);g.fillStyle='#A78BFA';g.beginPath();g.moveTo(S*.28,0);g.lineTo(-S*.16,S*.16);g.lineTo(-S*.16,-S*.16);g.closePath();g.fill();g.restore();hits.push({x:s.x,y:s.y,sx:.6,sy:.6,n:'pick station '+s.id})});
   (L.tags||[]).forEach(tg=>{g.fillStyle='#F472B6';g.fillRect(X(tg.x)-4,Y(tg.y)-4,8,8);hits.push({x:tg.x,y:tg.y,sx:.5,sy:.5,n:'AprilTag '+tg.id+' · '+tg.mount})});
   const d=L.dock; rect(d.x+.25,d.y,.5,1.0,0,'rgba(34,211,238,.25)','#22D3EE'); hits.push({x:d.x+.25,y:d.y,sx:.6,sy:1.1,n:'charging dock · docking gap 0.9–2.2 cm'});
+}
+function draw(t){
+  drawWorld(); if(!L) return;
   // robot at spawn, sweeping a LiDAR fan
   const sp=L.spawn; const a=(t/1000)%(Math.PI*2);
   const grd=g.createRadialGradient(X(sp.x),Y(sp.y),0,X(sp.x),Y(sp.y),S*3.5);grd.addColorStop(0,'rgba(34,211,238,.22)');grd.addColorStop(1,'rgba(34,211,238,0)');
@@ -278,6 +343,74 @@ cv.addEventListener('mousemove',e=>{
   if(h){tip.style.display='block';tip.textContent=h.n+`  (${wx.toFixed(1)}, ${wy.toFixed(1)}) m`;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none';
 });
 cv.addEventListener('mouseleave',()=>tip.style.display='none');
+
+// ---- replay player ----
+(function(){
+  const c=document.getElementById('rpc'), rg=c.getContext('2d'), bg=document.createElement('canvas');
+  bg.width=W;bg.height=H;
+  const $=id=>document.getElementById(id);
+  let run=null, i=0, playing=false, speed=4, simT=0, last=0, cum=[];
+  function bake(){ if(!L) return setTimeout(bake,100); const save=g; g=bg.getContext('2d'); drawWorld(); g=save; }
+  bake();
+  function idxAt(t){ let lo=0,hi=run.frames.length-1; while(lo<hi){const m=(lo+hi+1)>>1; if(run.frames[m].t<=t) lo=m; else hi=m-1;} return lo; }
+  function lastWith(key,k){ for(let j=k;j>=0&&j>k-15;j--) if(run.frames[j][key]) return run.frames[j][key]; return null; }
+  function planAt(t){ let p=null; for(const q of run.plans){ if(q.t<=t) p=q; else break; } return p; }
+  function robot(x,y,th,fill,stroke){ rg.save();rg.translate(X(x),Y(y));rg.rotate(-th);rg.lineWidth=2;
+    rg.beginPath();rg.roundRect(-S*.3,-S*.25,S*.6,S*.5,S*.08); if(fill){rg.fillStyle=fill;rg.fill();} rg.strokeStyle=stroke;rg.stroke();
+    rg.fillStyle=fill?'#04202A':stroke;rg.beginPath();rg.moveTo(S*.22,0);rg.lineTo(0,S*.12);rg.lineTo(0,-S*.12);rg.closePath();rg.fill();rg.restore(); }
+  function render(){
+    rg.clearRect(0,0,W,H); rg.drawImage(bg,0,0);
+    if(!run||!run.frames.length) return;
+    const f=run.frames[i], t0=run.frames[0].t;
+    // trail
+    rg.strokeStyle='rgba(34,211,238,.35)';rg.lineWidth=2;rg.beginPath();
+    for(let j=0;j<=i;j+=2){const p=run.frames[j].gt; j?rg.lineTo(X(p[0]),Y(p[1])):rg.moveTo(X(p[0]),Y(p[1]));} rg.stroke();
+    const pl=planAt(f.t);
+    if(pl&&f.mode!=='IDLE'){rg.strokeStyle='#A78BFA';rg.lineWidth=2.5;rg.setLineDash([6,5]);rg.beginPath();pl.pts.forEach((p,k)=>k?rg.lineTo(X(p[0]),Y(p[1])):rg.moveTo(X(p[0]),Y(p[1])));rg.stroke();rg.setLineDash([]);}
+    const sc=lastWith('scan',i);
+    if(sc){rg.fillStyle='rgba(34,211,238,.75)';sc.forEach(p=>rg.fillRect(X(p[0])-1.5,Y(p[1])-1.5,3,3));}
+    const ds=lastWith('dets',i)||[];
+    ds.forEach(d=>{rg.strokeStyle='#F472B6';rg.lineWidth=2;rg.strokeRect(X(d[0])-S*.3,Y(d[1])-S*.3,S*.6,S*.6);rg.fillStyle='#F472B6';rg.font='12px ui-monospace,monospace';rg.textAlign='left';rg.fillText(`${d[2]} ${Math.round(d[3]*100)}%`,X(d[0])+S*.35,Y(d[1])-S*.2);});
+    if(f.est) robot(f.est[0],f.est[1],f.est[2],null,'#E2E8F0');
+    robot(f.gt[0],f.gt[1],f.gt[2],'#22D3EE','#04202A');
+    $('hT').textContent=(f.t-t0).toFixed(1)+' s'; $('rpTime').textContent=(f.t-t0).toFixed(1)+' / '+(run.frames.at(-1).t-t0).toFixed(0)+' s';
+    const m=$('hMode'); m.textContent=f.mode; m.className='mode '+f.mode;
+    $('hStep').textContent=f.step||'–'; $('hDist').textContent=cum[i].toFixed(1)+' m';
+    $('hErr').textContent=f.est?(Math.hypot(f.gt[0]-f.est[0],f.gt[1]-f.est[1])*100).toFixed(1)+' cm':'–';
+    $('hDet').textContent=ds.length; $('rpSeek').value=i;
+    document.querySelectorAll('#hSteps li').forEach(li=>li.classList.toggle('cur',+li.dataset.t<=f.t&&f.t<+li.dataset.e));
+  }
+  function load(file){
+    playing=false; $('rpPlay').textContent='▶ Play';
+    fetch('data/'+file).then(r=>r.json()).then(j=>{
+      run=j; i=0; simT=j.frames.length?j.frames[0].t:0; cum=[0];
+      for(let k=1;k<j.frames.length;k++){const a=j.frames[k-1].gt,b=j.frames[k].gt;cum.push(cum[k-1]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
+      $('rpSeek').max=j.frames.length-1;
+      const ev=(j.events||[]).filter(e=>e.step), end=j.frames.at(-1).t, t0=j.frames[0].t;
+      $('hSteps').innerHTML=ev.map((e,k)=>`<li data-t="${e.t}" data-e="${k+1<ev.length?ev[k+1].t:end+1}"><i>${(e.t-t0).toFixed(0)} s</i>${e.step}</li>`).join('')||'<li>(single navigation run)</li>';
+      document.querySelectorAll('#hSteps li[data-t]').forEach(li=>li.onclick=()=>{i=Math.min(idxAt(+li.dataset.t+0.3),run.frames.length-1);simT=run.frames[i].t;render();});
+      const s=j.summary||{};
+      $('hNote').textContent=`Recorded ${j.recorded} · ${s.distance_m} m in ${s.sim_s} s of sim time · laptop sim ran at ${s.mean_rtf}× real time, shown here at your chosen speed.`;
+      render();
+    }).catch(()=>{$('hNote').textContent='Run data not found.';});
+  }
+  function tick(ts){
+    if(playing&&run){ const dt=Math.min((ts-last)/1000,.1); simT+=dt*speed; i=idxAt(simT);
+      if(i>=run.frames.length-1){playing=false;$('rpPlay').textContent='↺ Replay';} render(); }
+    last=ts; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  $('rpPlay').onclick=()=>{ if(!run) return; if(i>=run.frames.length-1){i=0;simT=run.frames[0].t;} playing=!playing; $('rpPlay').textContent=playing?'❚❚ Pause':'▶ Play'; };
+  $('rpSeek').oninput=e=>{ if(!run) return; i=+e.target.value; simT=run.frames[i].t; render(); };
+  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));});
+  $('rpRun').onchange=e=>load(e.target.value);
+  fetch('data/runs.json').then(r=>r.json()).then(list=>{
+    $('rpRun').innerHTML=list.map(r=>`<option value="${r.file}">${r.title}</option>`).join('');
+    if(list.length) load(list[0].file);
+  }).catch(()=>{$('hNote').textContent='No recorded runs yet.';});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting&&run&&i===0&&!playing){playing=true;$('rpPlay').textContent='❚❚ Pause';} }),{threshold:.5});
+  io.observe(c);
+})();
 </script>
 </body>
 </html>
