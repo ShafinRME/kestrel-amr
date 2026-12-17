@@ -1,0 +1,10 @@
+[
+ {
+  "file": "run_job.json",
+  "title": "Job mission: inspect a shelf with YOLO, then dock (7 steps)"
+ },
+ {
+  "file": "run_tour.json",
+  "title": "Five-shelf tour: Nav2 + Kestrel Pure Pursuit (5/5)"
+ }
+]
