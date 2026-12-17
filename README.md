@@ -2,6 +2,8 @@
 
 # 🦅 Kestrel AMR
 
+**▶ Live project page: [shafinrme.github.io/kestrel-amr](https://shafinrme.github.io/kestrel-amr/)** (results, architecture, build log; no ROS needed)
+
 **An open-source autonomous warehouse robot on ROS 2: simulation, perception, navigation, real hardware and a mission-control web platform.**
 
 [![ci](https://github.com/ShafinRME/kestrel-amr/actions/workflows/ci.yml/badge.svg)](https://github.com/ShafinRME/kestrel-amr/actions/workflows/ci.yml)

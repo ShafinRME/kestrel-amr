@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel AMR · Autonomous warehouse robot in ROS 2</title>
+<meta name="description" content="Kestrel AMR: an open-source autonomous warehouse robot built in ROS 2 Jazzy and Gazebo. EKF fusion, SLAM and AMCL, Nav2 with a custom C++ controller, AprilTag docking, YOLO detection and a mission manager, with measured results.">
+<meta property="og:title" content="Kestrel AMR · Autonomous warehouse robot in ROS 2">
+<meta property="og:description" content="Localization, navigation, docking, perception and missions, each with measured numbers.">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%230B1220' stroke='%2322D3EE' stroke-width='3'/><path d='M16 8 L23 20 L16 17 L9 20Z' fill='%2322D3EE'/></svg>">
+<style>
+:root{
+  --bg:#0B1220;--surface:#111A2E;--surface2:#16213A;--border:#1E293B;--text:#E2E8F0;--muted:#94A3B8;
+  --accent:#22D3EE;--plan:#A78BFA;--ok:#22C55E;--warn:#F59E0B;--fault:#EF4444;--det:#F472B6;
+  --radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:58px}
+.brand{font-weight:700;letter-spacing:.08em;color:var(--text);display:flex;align-items:center;gap:10px}
+.brand svg{width:24px;height:24px}
+nav .links{margin-left:auto;display:flex;gap:20px;font-size:14px}
+nav .links a{color:var(--muted)}
+nav .links a:hover{color:var(--text);text-decoration:none}
+@media(max-width:720px){nav .links a:not(.gh){display:none}}
+header{padding:64px 0 32px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.eyebrow{font:600 12px/1 var(--mono);color:var(--accent);letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:14px 0 18px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);font-size:18px;max-width:34em}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--border);color:var(--text);background:var(--surface)}
+.btn:hover{text-decoration:none;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#04202A;border-color:var(--accent)}
+.stack{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:12px/1 var(--mono);padding:6px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.mapcard{padding:14px}
+.mapbar{display:flex;align-items:center;justify-content:space-between;font:12px var(--mono);color:var(--muted);padding:2px 4px 10px}
+.status{display:inline-flex;align-items:center;gap:6px;color:var(--ok)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:#0A101C}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);padding:10px 4px 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px}
+#tip{position:fixed;pointer-events:none;background:#020617;border:1px solid var(--border);padding:6px 9px;border-radius:8px;font:12px var(--mono);display:none;z-index:20;max-width:260px}
+section{padding:56px 0;border-top:1px solid var(--border)}
+h2{font-size:28px;margin:6px 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:46em}
+.proof{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.proof{grid-template-columns:repeat(2,1fr)}}
+.metric{padding:20px}
+.metric .v{font-size:34px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.metric .v small{font-size:16px;color:var(--muted);font-weight:500}
+.metric .k{font-weight:600;margin-top:2px}
+.metric .h{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.45}
+.layers{display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:16px 18px;align-items:start;transition:border-color .15s}
+.layer:hover{border-color:var(--accent)}
+.layer .n{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.layer .n em{display:block;font-style:normal;color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none;font-family:inherit;font-size:13px;margin-top:4px}
+.nodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{font:13px var(--mono);padding:6px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border)}
+.node.own{border-color:rgba(34,211,238,.45)}
+@media(max-width:720px){.layer{grid-template-columns:1fr}}
+.days{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:900px){.days{grid-template-columns:1fr}}
+.day{padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.day .top{display:flex;align-items:baseline;gap:10px}
+.day .d{font:600 12px var(--mono);color:var(--plan)}
+.day h3{margin:0;font-size:17px}
+.day p{margin:0;color:var(--muted);font-size:14.5px}
+.day .res{font:13px var(--mono);color:var(--ok)}
+.day .lk{font-size:13px;display:flex;gap:14px;margin-top:auto;padding-top:4px}
+.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.stories{grid-template-columns:1fr}}
+.story{padding:20px}
+.story .tag{font:600 11px var(--mono);letter-spacing:.1em;color:var(--warn);text-transform:uppercase}
+.story h3{margin:8px 0;font-size:17px}
+.story p{margin:0 0 8px;color:var(--muted);font-size:14.5px}
+.story .fix{color:var(--text)}
+.road{display:grid;gap:10px}
+.road .card{padding:14px 18px;display:flex;gap:14px;align-items:center}
+.pill{font:600 11px var(--mono);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.pill.done{background:rgba(34,197,94,.12);color:var(--ok)}
+.pill.next{background:rgba(245,158,11,.12);color:var(--warn)}
+.pill.later{background:rgba(148,163,184,.12);color:var(--muted)}
+footer{padding:40px 0 60px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.mapimg{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+.mapimg img{width:100%;border-radius:10px;border:1px solid var(--border);image-rendering:pixelated;background:#fff}
+@media(max-width:900px){.mapimg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="#22D3EE" stroke-width="3"/><path d="M16 8 L23 20 L16 17 L9 20Z" fill="#22D3EE"/></svg>KESTREL</a>
+  <div class="links">
+    <a href="#results">Results</a><a href="#architecture">Architecture</a><a href="#build">Build log</a><a href="#lessons">Lessons</a>
+    <a class="gh" href="https://github.com/ShafinRME/kestrel-amr">GitHub ↗</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap hero">
+  <div>
+    <div class="eyebrow">Autonomous mobile robot · ROS 2 Jazzy</div>
+    <h1>A warehouse robot that <span>finds its way</span>, docks to the centimetre and checks what's on the shelf.</h1>
+    <p class="lead">Kestrel AMR is an open-source autonomous warehouse robot I built in ROS 2 and Gazebo, step by step:
+      sensor fusion, mapping, navigation with my own C++ controller, AprilTag docking, a YOLO detector trained on
+      synthetic data, and a mission manager. Every number on this page was measured against simulator ground truth by an automated check.</p>
+    <div class="btns">
+      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn" href="https://github.com/ShafinRME/kestrel-amr">Source code ↗</a>
+      <a class="btn" href="https://github.com/ShafinRME/kestrel-amr/tree/main/docs/adr">Design decisions ↗</a>
+    </div>
+    <div class="stack">
+      <span class="chip">ROS 2 Jazzy</span><span class="chip">Gazebo Harmonic</span><span class="chip">Nav2</span><span class="chip">C++17</span><span class="chip">Python</span><span class="chip">robot_localization</span><span class="chip">slam_toolbox</span><span class="chip">ros2_control</span><span class="chip">AprilTag</span><span class="chip">YOLO11 · ONNX Runtime</span><span class="chip">GitHub Actions · Docker</span>
+    </div>
+  </div>
+  <div class="card mapcard">
+    <div class="mapbar"><span>warehouse · 22 × 16 m · seed 7</span><span class="status"><i></i>map frame</span></div>
+    <canvas id="map" width="880" height="640" aria-label="Top view of the simulated warehouse: racks, pick stations, speed zones, the spill keepout zone, AprilTags and the charging dock"></canvas>
+    <div class="legend">
+      <span><b style="background:#334155"></b>racks</span>
+      <span><b style="background:rgba(245,158,11,.35)"></b>speed zones</span>
+      <span><b style="background:rgba(239,68,68,.45)"></b>keepout (spill)</span>
+      <span><b style="background:#A78BFA"></b>pick stations</span>
+      <span><b style="background:#F472B6"></b>AprilTags</span>
+      <span><b style="background:#22D3EE"></b>robot · dock</span>
+    </div>
+  </div>
+</div></header>
+
+<section id="results"><div class="wrap">
+  <div class="eyebrow">Proof</div>
+  <h2>Measured, not claimed</h2>
+  <p class="sub">Each check script compares the robot's own estimate or final pose with Gazebo's ground truth. The scripts are in the repo and run from one command.</p>
+  <div class="proof">
+    <div class="card metric"><div class="v">1.8–3.9 <small>cm</small></div><div class="k">Mission goal error</div><div class="h">Full job (undock → 3 stops + shelf check → dock): 7/7 steps in 168 s sim time. <code>mission_check.py</code>, Day 13.</div></div>
+    <div class="card metric"><div class="v">0.9–2.2 <small>cm</small></div><div class="k">Docking accuracy</div><div class="h">Gap to the charger, lateral ≤ 0.3 cm, heading ≤ 0.4°, 4/4 trials from different starts. <code>dock_check.py</code>, Day 11.</div></div>
+    <div class="card metric"><div class="v">0.978</div><div class="k">YOLO mAP50 (held out)</div><div class="h">Boxes and pallets, trained only on auto-labelled sim images; tested on an unseen world. Live check: recall 1.00, precision 1.00. Day 12.</div></div>
+    <div class="card metric"><div class="v">0.26°</div><div class="k">EKF heading on a spill</div><div class="h">On a 0.02-friction wet patch, wheel odometry drifted 13.4° and 0.70 m; the EKF stayed at 0.26° and 6 cm. <code>ekf_check.py</code>, Day 5.</div></div>
+  </div>
+  <div class="mapimg" style="margin-top:22px">
+    <img src="data/day06_slam_map.png" alt="Occupancy map of the warehouse built with slam_toolbox" loading="lazy">
+    <div>
+      <h3 style="margin:0 0 6px">The map the robot built itself</h3>
+      <p class="sub" style="margin:0">Mapped with slam_toolbox from LiDAR and the EKF, saved and aligned to the world frame. AMCL then localizes on it
+        with <b style="color:var(--text)">4.6 cm RMSE</b> against ground truth, and finds itself from scratch (global localization) in under 4 s.
+        Nav2 drove all five test shelves in 102 s with my controller vs 117 s with the stock Regulated Pure Pursuit.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <div class="eyebrow">Architecture</div>
+  <h2>Five layers, clean ROS 2 interfaces</h2>
+  <p class="sub">The simulator publishes the same topics a real robot would, so everything above the robot layer runs unchanged on hardware. Outlined boxes are code I wrote; the rest are configured ROS 2 packages.</p>
+  <div class="layers">
+    <div class="card layer"><div class="n">Application<em>what the robot should do</em></div><div class="nodes"><span class="node own">mission_manager · ExecuteMission action</span><span class="node own">SetMode (AUTO / MANUAL / E-STOP latch)</span><span class="node own">RobotState @ 2 Hz</span><span class="node own">send_mission CLI</span></div></div>
+    <div class="card layer"><div class="n">Navigation<em>how to get there</em></div><div class="nodes"><span class="node">Nav2 · Smac 2D planner</span><span class="node own">Kestrel Pure Pursuit (C++ controller plugin)</span><span class="node">collision_monitor</span><span class="node own">keepout + speed zones (costmap filters)</span><span class="node own">dock_server · Dock action</span></div></div>
+    <div class="card layer"><div class="n">Perception<em>what's around</em></div><div class="nodes"><span class="node">apriltag_ros (36h11)</span><span class="node own">tag_localizer</span><span class="node own">object_detector · YOLO11n ONNX</span><span class="node own">synthetic dataset + auto-labeller</span></div></div>
+    <div class="card layer"><div class="n">Localization<em>where am I</em></div><div class="nodes"><span class="node">robot_localization EKF (wheels + IMU)</span><span class="node own">imu_bias_estimator (ZUPT)</span><span class="node">slam_toolbox</span><span class="node">AMCL</span></div></div>
+    <div class="card layer"><div class="n">Robot &amp; sim<em>the body</em></div><div class="nodes"><span class="node own">URDF/xacro · LiDAR, IMU, RGB-D</span><span class="node">ros2_control · diff drive</span><span class="node own">seeded warehouse generator</span><span class="node">Gazebo Harmonic</span></div></div>
+  </div>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <div class="eyebrow">Build log</div>
+  <h2>Built one layer a day, each merged with green CI</h2>
+  <p class="sub">Every step is a pull request with tests, an automated check against ground truth and an architecture decision record (ADR) explaining the trade-offs.</p>
+  <div class="days" id="days"></div>
+</div></section>
+
+<section id="lessons"><div class="wrap">
+  <div class="eyebrow">Engineering</div>
+  <h2>What broke, and how I found it</h2>
+  <p class="sub">The interesting part of robotics is the failures. Three I measured, diagnosed and fixed:</p>
+  <div class="stories">
+    <div class="card story"><div class="tag">Localization under load</div><h3>The robot stopped 2 m short</h3>
+      <p>With the YOLO detector running, mission goals were off by 2–4 m. A probe comparing ground truth, wheels and EKF showed the wheels were exact but the EKF ran 21 % ahead: under CPU load, integrated wheel <em>velocities</em> over-counted.</p>
+      <p class="fix">Fix: fuse wheel x, y positions as well. EKF error fell to ≤ 3 cm over 9 m and the mission check went 4/5 → 5/5.</p></div>
+    <div class="card story"><div class="tag">Simulation physics</div><h3>Odometry got every turn wrong</h3>
+      <p>The drive check showed heading errors in turns. With cylinder wheel collisions, the physics engine made contact at the inner rims, so the real track was 0.36 m instead of the 0.40 m the controller assumed.</p>
+      <p class="fix">Fix: a sphere collision of the wheel radius (one contact point under the hub). Heading error dropped to 0.005°.</p></div>
+    <div class="card story"><div class="tag">Control</div><h3>The robot froze next to its goal</h3>
+      <p>My controller switched to "turn to final heading" as soon as it was inside the tolerance, then stood still while Nav2's goal checker still counted it as outside. A recorder in the goal frame showed it latching at 8–11 cm.</p>
+      <p class="fix">Fix: latch at 80 % of the tolerance and creep closer if needed. 5/5 shelves in 102 s vs 117 s for stock RPP.</p></div>
+  </div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <div class="eyebrow">Status</div>
+  <h2>Where it stands</h2>
+  <p class="sub">Honest status: what is finished, what is being built this week, and what comes later.</p>
+  <div class="road">
+    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager · 13 merged PRs · v0.1 tagged</div>
+    <div class="card"><span class="pill next">THIS WEEK</span>Replay player on this page (recorded runs, no ROS needed) · randomized benchmark (success rate over many missions) · v1.0 release with Docker one-command start</div>
+    <div class="card"><span class="pill later">LATER</span>ESP32 + micro-ROS hardware bench (real IMU and encoder motor) · live mission-control web app over foxglove_bridge</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Kestrel AMR · built by <b style="color:var(--text)">Md. Shafin Ahmed</b>, MSc Robotics &amp; Mechatronics</div>
+  <div><a href="https://github.com/ShafinRME/kestrel-amr">github.com/ShafinRME/kestrel-amr</a> · code MIT, <code>ml/</code> AGPL-3.0</div>
+</div></footer>
+<div id="tip"></div>
+
+<script>
+const DAYS = [
+  {d:'Day 3',t:'Repository, interfaces, CI, Docker',p:'Monorepo with 12 ROS 2 packages, custom messages and actions, GitHub Actions CI and a Docker image.',r:'CI green · 42 tests',pr:1,adr:'0002-monorepo-layout'},
+  {d:'Day 4',t:'Robot model and simulation',p:'URDF with LiDAR, IMU and RGB-D camera; ros2_control differential drive in Gazebo Harmonic.',r:'drive check 4/4 · heading err 0.005°',pr:2,adr:'0004-simulation-control-and-wheel-contact'},
+  {d:'Day 5',t:'EKF sensor fusion + generated warehouse',p:'robot_localization EKF fusing wheels and IMU; a seeded generator builds the warehouse, including a slippery spill.',r:'on spill: EKF 0.26° vs wheels 13.4°',pr:3,adr:'0005-ekf-sensor-fusion'},
+  {d:'Day 6',t:'SLAM mapping and AMCL',p:'slam_toolbox map aligned to the world; AMCL localization and global localization; IMU bias estimation.',r:'AMCL RMSE 4.6 cm · global loc < 4 s',pr:4,adr:'0006-mapping-and-localization'},
+  {d:'Day 7',t:'Nav2 navigation · v0.1',p:'Smac planner, collision monitor and a 5-shelf navigation check, released as v0.1.',r:'5/5 shelves · 3–12 cm',pr:5,adr:'0007-navigation-nav2'},
+  {d:'Day 8',t:'Custom C++ controller plugin',p:'Kestrel Pure Pursuit, a nav2_core::Controller written in C++, benchmarked against Regulated Pure Pursuit.',r:'5/5 in 102 s vs RPP 117 s',pr:7,adr:'0008-kestrel-pure-pursuit'},
+  {d:'Day 9',t:'Keepout and speed zones',p:'Nav2 costmap filters generated from one zones file: the spill is forbidden, aisles run at 60 %, the dock at 40 %.',r:'zone check 4/4 · mission 5/5',pr:8,adr:'0009-keepout-and-speed-zones'},
+  {d:'Day 10',t:'AprilTag localization',p:'Tags on the dock and racks, apriltag_ros, and a tag localizer that gives an absolute pose fix.',r:'tag check 7/7 · 0.7–3.4 cm',pr:9,adr:'0010-apriltag-localization'},
+  {d:'Day 11',t:'Precise docking',p:'Dock action server with a polar go-to-pose control law, steered by a small tag on the dock face.',r:'gap 0.9–2.2 cm · lateral ≤ 0.3 cm',pr:10,adr:'0011-precise-docking'},
+  {d:'Day 12',t:'YOLO detection on synthetic data',p:'750 auto-labelled images from 5 generated worlds, YOLO11n trained and exported to ONNX, run in a ROS 2 node with 3D boxes.',r:'held-out mAP50 0.978 · recall 1.00',pr:11,adr:'0012-yolo-object-detection'},
+  {d:'Day 13',t:'Mission manager',p:'ExecuteMission action (go to, dock, undock, verify item, wait), modes with a latched E-stop, live robot state.',r:'mission check 5/5 · 7/7 steps',pr:12,adr:'0013-mission-manager'},
+];
+const REPO='https://github.com/ShafinRME/kestrel-amr';
+document.getElementById('days').innerHTML = DAYS.map(x=>`
+  <div class="card day"><div class="top"><span class="d">${x.d}</span><h3>${x.t}</h3></div>
+  <p>${x.p}</p><div class="res">✓ ${x.r}</div>
+  <div class="lk"><a href="${REPO}/pull/${x.pr}">Pull request #${x.pr} ↗</a><a href="${REPO}/blob/main/docs/adr/${x.adr}.md">Design decision ↗</a></div></div>`).join('');
+
+// ---- warehouse map from the real world layout ----
+const cv=document.getElementById('map'), g=cv.getContext('2d'), tip=document.getElementById('tip');
+const ZONES=[{n:'picking aisle south · 60 % speed',r:[-2.4,-4.3,9.0,-2.1]},{n:'picking aisle north · 60 % speed',r:[-2.4,2.1,9.0,4.3]},{n:'dock approach · 40 % speed',r:[-11.0,-1.5,-8.8,1.5]}];
+let L=null, hits=[];
+const W=cv.width,H=cv.height, S=Math.min(W/22.6,H/16.6);
+const X=x=>W/2+x*S, Y=y=>H/2-y*S;
+function rect(cx,cy,sx,sy,yaw,fill,stroke){g.save();g.translate(X(cx),Y(cy));g.rotate(-(yaw||0));g.fillStyle=fill;g.fillRect(-sx*S/2,-sy*S/2,sx*S,sy*S);if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.strokeRect(-sx*S/2,-sy*S/2,sx*S,sy*S)}g.restore()}
+function draw(t){
+  g.clearRect(0,0,W,H);
+  // grid
+  g.strokeStyle='rgba(148,163,184,.07)';g.lineWidth=1;
+  for(let x=-11;x<=11;x++){g.beginPath();g.moveTo(X(x),Y(-8));g.lineTo(X(x),Y(8));g.stroke()}
+  for(let y=-8;y<=8;y++){g.beginPath();g.moveTo(X(-11),Y(y));g.lineTo(X(11),Y(y));g.stroke()}
+  g.strokeStyle='#334155';g.lineWidth=3;g.strokeRect(X(-11),Y(8),22*S,16*S);
+  if(!L) return;
+  hits=[];
+  ZONES.forEach(z=>{const[x0,y0,x1,y1]=z.r;g.fillStyle='rgba(245,158,11,.13)';g.fillRect(X(x0),Y(y1),(x1-x0)*S,(y1-y0)*S);g.strokeStyle='rgba(245,158,11,.35)';g.setLineDash([5,4]);g.strokeRect(X(x0),Y(y1),(x1-x0)*S,(y1-y0)*S);g.setLineDash([]);hits.push({x:(x0+x1)/2,y:(y0+y1)/2,sx:x1-x0,sy:y1-y0,n:z.n,low:1})});
+  const w=L.wet_patch, m=.45; rect(w.x,w.y,w.sx+2*m,w.sy+2*m,0,'rgba(239,68,68,.16)'); rect(w.x,w.y,w.sx,w.sy,0,'rgba(239,68,68,.45)');
+  hits.push({x:w.x,y:w.y,sx:w.sx+2*m,sy:w.sy+2*m,n:'spill · friction 0.02 · keepout'});
+  L.racks.forEach(r=>{rect(r.x,r.y,r.sx,r.sy,r.yaw,'#334155','#475569');g.fillStyle='#94A3B8';g.font=`${Math.round(S*.42)}px ui-monospace,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(r.name.replace('rack_',''),X(r.x),Y(r.y));hits.push({x:r.x,y:r.y,sx:r.sx,sy:r.sy,n:r.name+' · '+r.sx+' × '+r.sy+' m'})});
+  (L.pillars||[]).forEach(p=>{rect(p.x,p.y,p.sx,p.sy,0,'#64748B');hits.push({x:p.x,y:p.y,sx:.6,sy:.6,n:p.name})});
+  (L.clutter||[]).forEach(c=>{const pal=c.name.startsWith('pallet');rect(c.x,c.y,c.sx,c.sy,c.yaw,pal?'rgba(180,120,60,.55)':'rgba(214,170,110,.7)');hits.push({x:c.x,y:c.y,sx:Math.max(c.sx,.5),sy:Math.max(c.sy,.5),n:c.name.replace('_',' ')+' (YOLO class: '+(pal?'pallet':'box')+')'})});
+  L.stations.forEach(s=>{g.save();g.translate(X(s.x),Y(s.y));g.rotate(-s.yaw);g.fillStyle='#A78BFA';g.beginPath();g.moveTo(S*.28,0);g.lineTo(-S*.16,S*.16);g.lineTo(-S*.16,-S*.16);g.closePath();g.fill();g.restore();hits.push({x:s.x,y:s.y,sx:.6,sy:.6,n:'pick station '+s.id})});
+  (L.tags||[]).forEach(tg=>{g.fillStyle='#F472B6';g.fillRect(X(tg.x)-4,Y(tg.y)-4,8,8);hits.push({x:tg.x,y:tg.y,sx:.5,sy:.5,n:'AprilTag '+tg.id+' · '+tg.mount})});
+  const d=L.dock; rect(d.x+.25,d.y,.5,1.0,0,'rgba(34,211,238,.25)','#22D3EE'); hits.push({x:d.x+.25,y:d.y,sx:.6,sy:1.1,n:'charging dock · docking gap 0.9–2.2 cm'});
+  // robot at spawn, sweeping a LiDAR fan
+  const sp=L.spawn; const a=(t/1000)%(Math.PI*2);
+  const grd=g.createRadialGradient(X(sp.x),Y(sp.y),0,X(sp.x),Y(sp.y),S*3.5);grd.addColorStop(0,'rgba(34,211,238,.22)');grd.addColorStop(1,'rgba(34,211,238,0)');
+  g.fillStyle=grd;g.beginPath();g.moveTo(X(sp.x),Y(sp.y));g.arc(X(sp.x),Y(sp.y),S*3.5,-a-.5,-a+.5);g.closePath();g.fill();
+  g.save();g.translate(X(sp.x),Y(sp.y));g.rotate(-sp.yaw);g.fillStyle='#22D3EE';g.strokeStyle='#04202A';g.lineWidth=2;
+  g.beginPath();g.roundRect(-S*.3,-S*.25,S*.6,S*.5,S*.08);g.fill();g.stroke();g.fillStyle='#04202A';g.beginPath();g.moveTo(S*.22,0);g.lineTo(0,S*.12);g.lineTo(0,-S*.12);g.closePath();g.fill();g.restore();
+  hits.push({x:sp.x,y:sp.y,sx:.7,sy:.7,n:'Kestrel robot · LiDAR, IMU, RGB-D'});
+}
+function loop(t){draw(t);requestAnimationFrame(loop)}
+fetch('data/layout.json').then(r=>r.json()).then(j=>{L=j}).catch(()=>{});
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)}}
+requestAnimationFrame(loop);
+cv.addEventListener('mousemove',e=>{
+  const b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*W/b.width, py=(e.clientY-b.top)*H/b.height;
+  const wx=(px-W/2)/S, wy=(H/2-py)/S;
+  const h=hits.filter(o=>Math.abs(wx-o.x)<=o.sx/2&&Math.abs(wy-o.y)<=o.sy/2).sort((a,b)=>(a.low||0)-(b.low||0))[0];
+  if(h){tip.style.display='block';tip.textContent=h.n+`  (${wx.toFixed(1)}, ${wy.toFixed(1)}) m`;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none';
+});
+cv.addEventListener('mouseleave',()=>tip.style.display='none');
+</script>
+</body>
+</html>
