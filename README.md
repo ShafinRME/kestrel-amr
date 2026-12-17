@@ -4,7 +4,7 @@
 
 **▶ Live project page: [shafinrme.github.io/kestrel-amr](https://shafinrme.github.io/kestrel-amr/)** (results, architecture, build log; no ROS needed)
 
-**An open-source autonomous warehouse robot on ROS 2: simulation, perception, navigation, real hardware and a mission-control web platform.**
+**An open-source autonomous warehouse robot on ROS 2: simulation, localization, navigation, docking, perception and missions, every result measured against ground truth.** Hardware bench and live mission-control app are on the roadmap.
 
 [![ci](https://github.com/ShafinRME/kestrel-amr/actions/workflows/ci.yml/badge.svg)](https://github.com/ShafinRME/kestrel-amr/actions/workflows/ci.yml)
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS%202-Jazzy-22d3ee)

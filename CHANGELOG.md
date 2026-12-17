@@ -1,6 +1,20 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2026-12-17 "Autonomy"
+
+### Added (Day 15)
+- **Navigation benchmark** `benchmark.py`: 50 seeded random goals on free floor, scored on ground truth.
+  **50/50 (100 %), 0 collisions, 554 m**, stop error median 4.0 cm (p95 6.9 cm). `docs/BENCHMARK.md`, ADR 0014.
+- Benchmark section on the project page (goal map, stats, error histogram).
+
+### Fixed (Day 15)
+- bt_navigator `default_server_timeout` 200 ms -> 2 s: a ~0.5 s simulator pause aborted 1 of 50 goals.
+
+### Added (Day 14)
+- **Live project page** https://shafinrme.github.io/kestrel-amr/ (`showcase/`, GitHub Pages workflow).
+- `run_recorder.py` and a replay player on the page: two real recorded runs (7-step job mission, 5-shelf tour).
+
+## Earlier (Days 8-13, released in 0.5.0)
 
 ### Added (Day 13)
 - **Mission manager** (`kestrel_mission`): `/kestrel/execute_mission` runs GOTO / DOCK / UNDOCK / VERIFY_ITEM /

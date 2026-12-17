@@ -120,6 +120,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 .steps li.cur{background:var(--surface2);color:var(--text);border-color:rgba(167,139,250,.5)}
 .steps li i{font-style:normal;color:var(--plan);margin-right:6px}
 .rpnote{font-size:13px;color:var(--muted);margin-top:10px}
+
+.bm{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:22px}
+@media(max-width:900px){.bm{grid-template-columns:1fr}}
+.bm .card{padding:16px}
+.bmstats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+.bmstats div{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.bmstats b{display:block;font-size:22px;letter-spacing:-.01em}
+.bmstats span{color:var(--muted);font-size:12.5px}
+.bmnote{color:var(--muted);font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -206,10 +215,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
   <h2>Measured, not claimed</h2>
   <p class="sub">Each check script compares the robot's own estimate or final pose with Gazebo's ground truth. The scripts are in the repo and run from one command.</p>
   <div class="proof">
+    <div class="card metric"><div class="v">50/50</div><div class="k">Random-goal benchmark</div><div class="h">50 random poses, 554 m, 0 collisions; median stop error 4.0 cm (p95 6.9 cm). <code>benchmark.py</code>, Day 15, details below.</div></div>
     <div class="card metric"><div class="v">1.8–3.9 <small>cm</small></div><div class="k">Mission goal error</div><div class="h">Full job (undock → 3 stops + shelf check → dock): 7/7 steps in 168 s sim time. <code>mission_check.py</code>, Day 13.</div></div>
     <div class="card metric"><div class="v">0.9–2.2 <small>cm</small></div><div class="k">Docking accuracy</div><div class="h">Gap to the charger, lateral ≤ 0.3 cm, heading ≤ 0.4°, 4/4 trials from different starts. <code>dock_check.py</code>, Day 11.</div></div>
     <div class="card metric"><div class="v">0.978</div><div class="k">YOLO mAP50 (held out)</div><div class="h">Boxes and pallets, trained only on auto-labelled sim images; tested on an unseen world. Live check: recall 1.00, precision 1.00. Day 12.</div></div>
-    <div class="card metric"><div class="v">0.26°</div><div class="k">EKF heading on a spill</div><div class="h">On a 0.02-friction wet patch, wheel odometry drifted 13.4° and 0.70 m; the EKF stayed at 0.26° and 6 cm. <code>ekf_check.py</code>, Day 5.</div></div>
+    
   </div>
   <div class="mapimg" style="margin-top:22px">
     <img src="data/day06_slam_map.png" alt="Occupancy map of the warehouse built with slam_toolbox" loading="lazy">
@@ -218,6 +228,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
       <p class="sub" style="margin:0">Mapped with slam_toolbox from LiDAR and the EKF, saved and aligned to the world frame. AMCL then localizes on it
         with <b style="color:var(--text)">4.6 cm RMSE</b> against ground truth, and finds itself from scratch (global localization) in under 4 s.
         Nav2 drove all five test shelves in 102 s with my controller vs 117 s with the stock Regulated Pure Pursuit.</p>
+    </div>
+  </div>
+
+  <div id="bench" hidden>
+    <h3 style="margin:34px 0 4px;font-size:20px">Benchmark: <span id="bmTitle">random goals</span></h3>
+    <p class="sub" style="margin-bottom:0">Random goal poses anywhere on the free floor, drawn from a fixed seed so anyone can repeat the run. Each leg is scored against ground truth: Nav2 must report success, the robot must stop within 15 cm and 12° and never touch anything.</p>
+    <div class="bm">
+      <div class="card"><canvas id="bmc" width="880" height="640" aria-label="Benchmark goals on the warehouse map, green passed, red failed"></canvas>
+        <div class="legend"><span><b style="background:#22C55E"></b>goal reached</span><span><b style="background:#EF4444"></b>failed</span><span><b style="background:rgba(167,139,250,.6)"></b>order of goals</span></div></div>
+      <div class="card">
+        <div class="bmstats" id="bmStats"></div>
+        <canvas id="bmh" width="560" height="200" style="margin-top:14px;background:transparent" aria-label="Histogram of final position errors"></canvas>
+        <div class="bmnote" id="bmNote"></div>
+      </div>
     </div>
   </div>
 </div></section>
@@ -264,8 +288,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
   <h2>Where it stands</h2>
   <p class="sub">Honest status: what is finished, what is being built this week, and what comes later.</p>
   <div class="road">
-    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager, run recorder + replay player on this page · v0.1 tagged</div>
-    <div class="card"><span class="pill next">THIS WEEK</span>Randomized benchmark (success rate over many missions) · demo video · v1.0 release with Docker one-command start</div>
+    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager, run recorder + replay player, 50-goal benchmark (100 %) · v0.5 tagged</div>
+    <div class="card"><span class="pill next">THIS WEEK</span>Demo video · v1.0 release with Docker one-command start</div>
     <div class="card"><span class="pill later">LATER</span>ESP32 + micro-ROS hardware bench (real IMU and encoder motor) · live mission-control web app over foxglove_bridge</div>
   </div>
 </div></section>
@@ -289,6 +313,8 @@ const DAYS = [
   {d:'Day 11',t:'Precise docking',p:'Dock action server with a polar go-to-pose control law, steered by a small tag on the dock face.',r:'gap 0.9–2.2 cm · lateral ≤ 0.3 cm',pr:10,adr:'0011-precise-docking'},
   {d:'Day 12',t:'YOLO detection on synthetic data',p:'750 auto-labelled images from 5 generated worlds, YOLO11n trained and exported to ONNX, run in a ROS 2 node with 3D boxes.',r:'held-out mAP50 0.978 · recall 1.00',pr:11,adr:'0012-yolo-object-detection'},
   {d:'Day 13',t:'Mission manager',p:'ExecuteMission action (go to, dock, undock, verify item, wait), modes with a latched E-stop, live robot state.',r:'mission check 5/5 · 7/7 steps',pr:12,adr:'0013-mission-manager'},
+  {d:'Day 14',t:'Run recorder and replay',p:'A recorder node logs truth, estimate, plans, LiDAR and detections to JSON; this page replays real runs.',r:'job 7/7 · tour 5/5 recorded',pr:14,adr:'0013-mission-manager'},
+  {d:'Day 15',t:'Random-goal benchmark · v0.5',p:'50 seeded random goals scored on ground truth. One abort traced to a too-short behaviour-tree timeout during a simulator pause, fixed and re-run.',r:'50/50 · 0 collisions · 4.0 cm median',pr:15,adr:'0014-navigation-benchmark'},
 ];
 const REPO='https://github.com/ShafinRME/kestrel-amr';
 document.getElementById('days').innerHTML = DAYS.map(x=>`
@@ -343,6 +369,39 @@ cv.addEventListener('mousemove',e=>{
   if(h){tip.style.display='block';tip.textContent=h.n+`  (${wx.toFixed(1)}, ${wy.toFixed(1)}) m`;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none';
 });
 cv.addEventListener('mouseleave',()=>tip.style.display='none');
+
+
+// ---- benchmark ----
+fetch('data/benchmark.json').then(r=>r.ok?r.json():Promise.reject()).then(B=>{
+  const sm=B.summary, legs=B.legs; document.getElementById('bench').hidden=false;
+  document.getElementById('bmTitle').textContent=`${sm.legs} random goals, seed ${sm.seed}`;
+  const st=[[`${(sm.success_rate*100).toFixed(0)} %`,`success (${sm.passed}/${sm.legs} legs)`],[`${sm.collisions}`,'collisions'],
+    [`${(sm.pos_m.median*100).toFixed(1)} cm`,`position error, median (p95 ${(sm.pos_m.p95*100).toFixed(1)} cm)`],
+    [`${(sm.loc_m.median*100).toFixed(1)} cm`,`localization error, median (p95 ${(sm.loc_m.p95*100).toFixed(1)} cm)`],
+    [`${sm.yaw_deg.median.toFixed(1)}°`,`heading error, median (p95 ${sm.yaw_deg.p95.toFixed(1)}°)`],
+    [`${(sm.distance_m/1000).toFixed(2)} km`,`driven in ${(sm.sim_s/60).toFixed(0)} min sim time`]];
+  document.getElementById('bmStats').innerHTML=st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const c=document.getElementById('bmc'), b=c.getContext('2d');
+  (function paint(){ if(!L) return setTimeout(paint,100); const save=g; g=b; drawWorld(); g=save;
+    b.strokeStyle='rgba(167,139,250,.22)';b.lineWidth=1.2;b.beginPath(); b.moveTo(X(L.spawn.x),Y(L.spawn.y));
+    legs.forEach(l=>b.lineTo(X(l.goal[0]),Y(l.goal[1]))); b.stroke();
+    legs.forEach(l=>{const [x,y,th]=l.goal; b.fillStyle=l.pass?'#22C55E':'#EF4444'; b.beginPath(); b.arc(X(x),Y(y),6,0,7); b.fill();
+      b.strokeStyle=b.fillStyle; b.lineWidth=2; b.beginPath(); b.moveTo(X(x),Y(y)); b.lineTo(X(x+.45*Math.cos(th)),Y(y+.45*Math.sin(th))); b.stroke();});
+  })();
+  // histogram of position errors (cm)
+  const h=document.getElementById('bmh'), hg=h.getContext('2d'), bins=new Array(15).fill(0);
+  legs.filter(l=>l.result==='SUCCEEDED').forEach(l=>bins[Math.min(14,Math.floor(l.pos_m*100))]++);
+  const mx=Math.max(...bins,1), bw=(h.width-40)/15;
+  hg.font='12px ui-monospace,monospace'; hg.fillStyle='#94A3B8'; hg.fillText('final position error (cm)',40,14);
+  bins.forEach((v,k)=>{const bh=(h.height-50)*v/mx; hg.fillStyle='#22D3EE'; hg.fillRect(40+k*bw+2,h.height-24-bh,bw-4,bh);
+    if(v){hg.fillStyle='#E2E8F0';hg.fillText(v,40+k*bw+bw/2-4,h.height-28-bh);} if(k%2===0&&k<14){hg.fillStyle='#94A3B8';hg.fillText(k,40+k*bw+2,h.height-8);} });
+  hg.fillStyle='#94A3B8'; hg.fillText('15+',40+14*bw,h.height-8);
+  const f=sm.failures||[];
+  document.getElementById('bmNote').textContent=`Run ${sm.date} · ${sm.legs} legs, headless, camera off · `+
+    (f.length?`failed legs: ${f.map(x=>`#${x.leg} ${x.result}${x.result==='SUCCEEDED'?` (${(x.pos_m*100).toFixed(0)} cm, ${x.yaw_deg}°)`:''}`).join(', ')}`:'no failed legs')+
+    (sm.previous?` · Earlier run on the same goals: ${sm.previous.passed}/${sm.previous.legs}. ${sm.previous.note}.`:'')+
+    ' · tools/benchmark.py';
+}).catch(()=>{});
 
 // ---- replay player ----
 (function(){
