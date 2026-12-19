@@ -1,4 +1,6 @@
 # web
 
-- control-center/: Next.js Mission Control (Day 17-18)
-- showcase/: public Vercel site with rosbag replay (Day 19)
+**Status: planned, not built yet.**
+
+- control-center/: Next.js mission-control dashboard (planned)
+- The public replay site that exists today lives in `showcase/` and is published to GitHub Pages.

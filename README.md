@@ -42,7 +42,7 @@ purple = Nav2 plan, cyan dots = LiDAR, pink = YOLO detections.</sub>
 | Perception | synthetic dataset generator + depth-verified auto-labeller, YOLO11n → ONNX detector node with 3D positions, tag localizer | apriltag_ros, ONNX Runtime, Ultralytics (training) |
 | Localization | IMU bias estimator (ZUPT), map aligned to the world frame | robot_localization EKF, slam_toolbox, AMCL |
 | Robot & sim | URDF/xacro (LiDAR, IMU, RGB-D), seeded warehouse generator, ground-truth check scripts, run recorder | Gazebo Harmonic, ros2_control |
-| Tooling | GitHub Actions CI (build + 300+ tests + lint), Docker image, GitHub Pages site with a replay player | |
+| Tooling | GitHub Actions CI (build + ~190 unit tests (pytest, gtest) + ~140 lint checks), Docker image, GitHub Pages site with a replay player | |
 
 Design decisions with the trade-offs and the failures behind them: [15 ADRs](docs/adr/). Two good ones:
 [ADR 0013](docs/adr/0013-mission-manager.md) (an EKF that ran 21 % ahead under CPU load) and

@@ -1,3 +1,3 @@
 # firmware
 
-ESP32 micro-ROS firmware for the Kestrel bench rig (IMU + encoder motor). Built on **Day 15-16**.
+**Status: planned, not built yet.** ESP32 micro-ROS firmware for a future Kestrel bench rig (IMU + encoder motor). Everything in this repository today runs in simulation.
