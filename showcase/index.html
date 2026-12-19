@@ -291,8 +291,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
   <h2>Where it stands</h2>
   <p class="sub">Honest status: what is finished, what is being built this week, and what comes later.</p>
   <div class="road">
-    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager, run recorder + replay player, 50-goal benchmark (100 %) · v0.5 tagged</div>
-    <div class="card"><span class="pill next">THIS WEEK</span>Demo video · v1.0 release with Docker one-command start</div>
+    <div class="card"><span class="pill done">DONE</span>Simulation, EKF, SLAM + AMCL, Nav2 with own controller, zones, AprilTags, docking, YOLO, mission manager, run recorder + replay player, 50-goal benchmark (100 %), robust to simulator stalls · v1.0 released</div>
+    <div class="card"><span class="pill next">NEXT</span>Moving obstacles and people in the benchmark · Docker image that runs the full simulation</div>
     <div class="card"><span class="pill later">LATER</span>ESP32 + micro-ROS hardware bench (real IMU and encoder motor) · live mission-control web app over foxglove_bridge</div>
   </div>
 </div></section>
@@ -318,6 +318,7 @@ const DAYS = [
   {d:'Day 13',t:'Mission manager',p:'ExecuteMission action (go to, dock, undock, verify item, wait), modes with a latched E-stop, live robot state.',r:'mission check 5/5 · 7/7 steps',pr:12,adr:'0013-mission-manager'},
   {d:'Day 14',t:'Run recorder and replay',p:'A recorder node logs truth, estimate, plans, LiDAR and detections to JSON; this page replays real runs.',r:'job 7/7 · tour 5/5 recorded',pr:14,adr:'0013-mission-manager'},
   {d:'Day 15',t:'Random-goal benchmark · v0.5',p:'50 seeded random goals scored on ground truth. One abort traced to a too-short behaviour-tree timeout during a simulator pause, fixed and re-run.',r:'50/50 · 0 collisions · 4.0 cm median',pr:15,adr:'0014-navigation-benchmark'},
+  {d:'Day 16',t:'Robust to simulator stalls · v1.0',p:'Nav2 shut a healthy robot down when the busy laptop\'s simulator froze (watchdog on wall time, heartbeats on sim time). Proven with a deliberate 25 s freeze, fixed, re-benchmarked under the same load.',r:'freeze test 0/3 → 3/3 · 50/50 under load',pr:16,adr:'0015-sim-freeze-lifecycle-bonds'},
 ];
 const REPO='https://github.com/ShafinRME/kestrel-amr';
 document.getElementById('days').innerHTML = DAYS.map(x=>`
