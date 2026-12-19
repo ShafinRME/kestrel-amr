@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - 2026-12-19 "Platform (simulation)"
+
+### Added (Day 16)
+- README landing page: demo GIFs rendered from recorded runs (`showcase/tools/make_demo_gif.py`), results table, quick start.
+- Scope note: the hardware bench and the live Mission Control app moved to the next milestone; v1.0 is the complete simulation platform.
 
 ### Fixed (Day 16)
 - **Nav2 shut itself down on a busy laptop** (the "D2-S stall" since Day 11; user benchmark 12/50): the lifecycle

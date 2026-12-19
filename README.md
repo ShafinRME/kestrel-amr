@@ -2,99 +2,109 @@
 
 # 🦅 Kestrel AMR
 
-**▶ Live project page: [shafinrme.github.io/kestrel-amr](https://shafinrme.github.io/kestrel-amr/)** (results, architecture, build log; no ROS needed)
+**An autonomous warehouse robot built from scratch on ROS 2 Jazzy and Gazebo: localization, navigation with a custom C++ controller,
+AprilTag docking, YOLO perception and a mission manager. Every result is measured against simulator ground truth.**
 
-**An open-source autonomous warehouse robot on ROS 2: simulation, localization, navigation, docking, perception and missions, every result measured against ground truth.** Hardware bench and live mission-control app are on the roadmap.
+### ▶ [Live project page: watch recorded runs, results and architecture](https://shafinrme.github.io/kestrel-amr/) (no ROS needed)
 
 [![ci](https://github.com/ShafinRME/kestrel-amr/actions/workflows/ci.yml/badge.svg)](https://github.com/ShafinRME/kestrel-amr/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/ShafinRME/kestrel-amr?color=22d3ee)](https://github.com/ShafinRME/kestrel-amr/releases)
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS%202-Jazzy-22d3ee)
 ![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-f59e0b)
 ![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa)
 
+<img src="docs/images/demo_job.gif" width="720" alt="Recorded run: the robot drives to a shelf, YOLO detects boxes, then it docks at the charger">
+
+<sub>A real recorded run, rendered from the robot's logs (×8 speed): filled robot = ground truth, outline = the robot's own estimate,
+purple = Nav2 plan, cyan dots = LiDAR, pink = YOLO detections.</sub>
+
 </div>
 
-> **Status: active development (Dec 2026 – present).** Built in public on a 21-day plan, and every milestone is committed as it lands.
-> Releases: `v0.1` "First steps" (robot, SLAM, Nav2) · `v0.5` "Autonomy" (custom controller, perception, missions) · `v1.0` "Platform" (hardware, Mission Control, showcase site).
+## Results
 
-## What Kestrel will do
+| What | Result | How it is measured |
+|---|---|---|
+| **Navigation benchmark** | **50/50 random goals (100 %), 0 collisions, 553 m**; stop error median 4.2 cm, p95 7.3 cm | [`benchmark.py`](ros2_ws/src/kestrel_gazebo/tools/benchmark.py): 50 seeded random poses, ground truth · [report](docs/BENCHMARK.md) |
+| Full job mission | 7/7 steps in 168 s: 3 stops 1.8–3.9 cm, shelf check, dock, undock | `mission_check.py` (5/5 scenarios incl. cancel and latched E-stop) |
+| Precise docking | gap 0.9–2.2 cm, lateral ≤ 0.3 cm, heading ≤ 0.4°, 4/4 | `dock_check.py`, AprilTag visual servoing |
+| YOLO box/pallet detection | held-out mAP50 **0.978**; live recall 1.00, precision 1.00, 1 cm position error | trained only on auto-labelled synthetic images, ONNX Runtime on CPU |
+| Localization | AMCL RMSE 4.6 cm; global localization 3.8 s; EKF 0.26° heading on a 0.02-friction spill (wheels: 13.4°) | `amcl_check.py`, `ekf_check.py` |
+| Own C++ controller | 5-shelf route in 102 s vs 117 s for Nav2's Regulated Pure Pursuit | `nav_check.py`, same route, same tolerances |
 
-| Capability | How |
-|---|---|
-| Know where it is | EKF fusion of wheel odometry + IMU (`robot_localization`), SLAM (`slam_toolbox`), AMCL |
-| Move safely | Nav2 with **Kestrel Pure Pursuit**, a custom C++ controller plugin benchmarked against RPP and MPPI; keepout and speed zones |
-| See | AprilTag precision docking; YOLO trained on auto-labelled synthetic Gazebo data, running on CPU via ONNX Runtime |
-| Do work | Mission manager with behaviour trees behind an `ExecuteMission` action (go, verify item, dock) |
-| Prove it | Headless benchmark harness running randomized missions, with success rate, localization error and collisions published as reports |
-| Touch the real world | ESP32 + micro-ROS bench rig (real IMU and encoder motor) behind the same ROS 2 interfaces as the simulation |
-| Be operated | Next.js **Mission Control** (live map, missions, telemetry, diagnostics) and a public replay site |
+<img src="docs/images/demo_tour.gif" width="560" alt="Recorded five-shelf navigation tour">
 
-## Repository layout
+## What's inside
 
-```
-ros2_ws/src/
-  kestrel_interfaces/   RobotState, Mission, MissionStep msgs · SetMode srv · ExecuteMission action
-  kestrel_description/  URDF/xacro model, RViz config, display launch
-  kestrel_gazebo/       worlds, procedural warehouse generator, bridges          (Day 4-5)
-  kestrel_control/      ros2_control: diff drive controller                      (Day 4)
-  kestrel_localization/ EKF, SLAM, AMCL parameters                               (Day 5-6)
-  kestrel_bringup/      top-level launch: mode:=sim|hw|replay                    (Day 6)
-  kestrel_navigation/   Nav2 parameters, behaviour trees, zone masks             (Day 7-9)
-  kestrel_controller/   Kestrel Pure Pursuit Nav2 controller plugin (C++)       (Day 8)
-  kestrel_perception/   AprilTags, YOLO (ONNX), depth to 3D                      (Day 10-12)
-  kestrel_mission/      mission manager + BT nodes                               (Day 13)
-  kestrel_benchmark/    N-mission benchmark harness                              (Day 14)
-  kestrel_hw/           ESP32 micro-ROS hardware bridge                          (Day 15-16)
-firmware/   ESP32 micro-ROS firmware          ml/      synthetic data and training
-web/        Mission Control + showcase site   docs/    architecture, ADRs, devlog
-docker/     development image                 .github/ CI
-```
+| Layer | Built here | Uses |
+|---|---|---|
+| Missions | `mission_manager` (`ExecuteMission` action: GOTO, DOCK, UNDOCK, VERIFY_ITEM, WAIT; validation before moving; latched E-stop; `RobotState`) | rclpy actions |
+| Navigation | **Kestrel Pure Pursuit** Nav2 controller plugin (C++), keepout + speed zones from one YAML, `dock_server` (polar go-to-pose law) | Nav2, Smac 2D, collision monitor, costmap filters |
+| Perception | synthetic dataset generator + depth-verified auto-labeller, YOLO11n → ONNX detector node with 3D positions, tag localizer | apriltag_ros, ONNX Runtime, Ultralytics (training) |
+| Localization | IMU bias estimator (ZUPT), map aligned to the world frame | robot_localization EKF, slam_toolbox, AMCL |
+| Robot & sim | URDF/xacro (LiDAR, IMU, RGB-D), seeded warehouse generator, ground-truth check scripts, run recorder | Gazebo Harmonic, ros2_control |
+| Tooling | GitHub Actions CI (build + 300+ tests + lint), Docker image, GitHub Pages site with a replay player | |
+
+Design decisions with the trade-offs and the failures behind them: [15 ADRs](docs/adr/). Two good ones:
+[ADR 0013](docs/adr/0013-mission-manager.md) (an EKF that ran 21 % ahead under CPU load) and
+[ADR 0015](docs/adr/0015-sim-freeze-lifecycle-bonds.md) (Nav2's watchdog shutting down a healthy robot).
 
 ## Quick start
 
 **Native (Ubuntu 24.04 + ROS 2 Jazzy):**
 ```bash
-git clone git@github.com:ShafinRME/kestrel-amr.git && cd kestrel-amr/ros2_ws
+git clone https://github.com/ShafinRME/kestrel-amr.git && cd kestrel-amr/ros2_ws
 rosdep install --from-paths src --ignore-src -y
-colcon build --symlink-install && source install/setup.bash
-ros2 launch kestrel_description display.launch.py      # the robot in RViz
-ros2 interface show kestrel_interfaces/action/ExecuteMission
+colcon build && source install/setup.bash
+ros2 launch kestrel_bringup bringup.launch.py              # Gazebo + localization + Nav2 + missions + RViz
+ros2 run kestrel_mission send_mission.py "GOTO A1-N; WAIT 2; GOTO inspect_box_4; VERIFY_ITEM box; DOCK dock_A"
 ```
 
-**Docker:**
+**Scored checks (headless):**
+```bash
+L=$(ros2 pkg prefix kestrel_gazebo)/share/kestrel_gazebo/worlds/kestrel_warehouse.layout.json
+ros2 launch kestrel_bringup bringup.launch.py gui:=false rviz:=false camera:=false &
+ros2 run kestrel_gazebo nav_check.py --layout $L          # 5 pick stations
+ros2 run kestrel_gazebo benchmark.py --layout $L --goals 50   # random-goal benchmark
+```
+
+**Docker** (build + tools; the simulation needs a GPU on the host):
 ```bash
 docker build -f docker/Dockerfile -t kestrel-amr .
-docker run -it --rm kestrel-amr
-```
-Or open the folder in VS Code and choose **Reopen in Container** (`.devcontainer/`).
-
-**Simulation + navigation:**
-```bash
-ros2 launch kestrel_bringup bringup.launch.py            # Gazebo + AMCL on the saved map + Nav2 + RViz
-ros2 launch kestrel_bringup bringup.launch.py controller:=rpp   # same, Nav2 RPP instead of Kestrel Pure Pursuit
-ros2 launch kestrel_bringup bringup.launch.py zones:=false      # without keepout / speed zones (zones.yaml)
-# RViz: "2D Goal Pose" -> click and drag in an aisle. Headless scored mission (5 pick stations):
-ros2 run kestrel_gazebo nav_check.py --layout \
-  $(ros2 pkg prefix kestrel_gazebo)/share/kestrel_gazebo/worlds/kestrel_warehouse.layout.json
+docker run -it --rm kestrel-amr ros2 interface show kestrel_interfaces/action/ExecuteMission
 ```
 
-**Tests:** `colcon test && colcon test-result --verbose`. CI runs these on every push.
+**Tests:** `colcon test && colcon test-result --verbose` (CI runs them on every pull request).
 
-## Roadmap
+## Repository layout
 
-- [x] Day 3: monorepo, interfaces, robot description, CI, Docker
-- [x] Day 4: Gazebo sensors (LiDAR, IMU, RGB-D) + ros2_control diff drive
-- [x] Day 5–6: procedural warehouse worlds, EKF, SLAM, AMCL
-- [x] Day 7: Nav2 navigation, **v0.1**: 5/5 pick stations, 6–12 cm, no contact
-- [ ] Day 8–14: custom controller (Day 8 ✅ [Kestrel Pure Pursuit](ros2_ws/src/kestrel_controller)), zones (Day 9 ✅), AprilTag localization (Day 10 ✅), precise docking (Day 11 ✅), YOLO box/pallet detection (Day 12 ✅), mission manager (Day 13 ✅), perception and ML, missions, benchmarks, **v0.5**
-- [ ] Day 15–20: hardware bench, Mission Control, showcase site, **v1.0**
+```
+ros2_ws/src/
+  kestrel_interfaces/    RobotState, Mission, MissionStep · SetMode · ExecuteMission, Dock actions
+  kestrel_description/   URDF/xacro model and sensors
+  kestrel_gazebo/        warehouse generator, worlds, check scripts, benchmark, run recorder
+  kestrel_control/       ros2_control diff drive
+  kestrel_localization/  EKF, SLAM, AMCL, IMU bias estimator
+  kestrel_navigation/    Nav2 parameters, zone masks
+  kestrel_controller/    Kestrel Pure Pursuit (C++ Nav2 controller plugin)
+  kestrel_perception/    AprilTags, dock server, YOLO detector, ml/ (training, AGPL-3.0)
+  kestrel_mission/       mission manager, send_mission CLI
+  kestrel_bringup/       top-level launch
+  kestrel_benchmark/, kestrel_hw/   placeholders for the hardware phase
+showcase/   project page (GitHub Pages) + replay data    docs/   architecture, ADRs, benchmark report
+docker/     development image                            .github/  CI and Pages workflows
+```
 
-## Docs
-- [Architecture](docs/ARCHITECTURE.md)
-- [Architecture Decision Records](docs/adr/)
-- [Contributing and conventions](CONTRIBUTING.md)
+## Status and roadmap
+
+- ✅ **v0.1** (Day 7): robot, sensors, EKF, SLAM, AMCL, Nav2
+- ✅ **v0.5** (Day 15): own controller, zones, AprilTags, docking, YOLO, mission manager, benchmark, live page
+- ✅ **v1.0** (Day 16): simulation platform complete; recorded-run replays; Nav2 robust to simulator stalls
+- ⏭ Next: ESP32 + micro-ROS hardware bench (real IMU, encoder motor), live Mission Control web app over foxglove_bridge, moving obstacles in the benchmark
+
+Day-by-day log: [CHANGELOG](CHANGELOG.md).
 
 ## Author
-**Md. Shafin Ahmed**: MSc in Robotics & Mechatronics Engineering, University of Dhaka.
+**Md. Shafin Ahmed**, MSc in Robotics & Mechatronics Engineering, University of Dhaka.
 [Portfolio](https://ahmedshafin.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/mdshafinahmed/) · Related: [AMR Navigation Simulator](https://amr-nav-sim.vercel.app/) · [Mechatronics Drive Lab](https://mechatronics-drive-lab.vercel.app/)
 
-MIT License.
+Code: MIT License. `ros2_ws/src/kestrel_perception/ml/` is AGPL-3.0 (Ultralytics).
