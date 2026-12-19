@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed (Day 16)
+- **Nav2 shut itself down on a busy laptop** (the "D2-S stall" since Day 11; user benchmark 12/50): the lifecycle
+  watchdog (bonds) checks sim-time heartbeats on wall time. Bonds off in simulation (`bond_timeout: 0`). Freeze test
+  (Gazebo paused 25 s mid-leg): 0/3 -> 3/3. Benchmark under the same heavy load: **50/50**. ADR 0015.
+- `benchmark.py` stops with `NAV2 DOWN` on the first rejected goal; the benchmark script logs system load.
+
 ## [0.5.0] - 2026-12-17 "Autonomy"
 
 ### Added (Day 15)

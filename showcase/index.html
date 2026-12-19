@@ -80,7 +80,7 @@ h2{font-size:28px;margin:6px 0 8px;letter-spacing:-.01em}
 .day p{margin:0;color:var(--muted);font-size:14.5px}
 .day .res{font:13px var(--mono);color:var(--ok)}
 .day .lk{font-size:13px;display:flex;gap:14px;margin-top:auto;padding-top:4px}
-.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stories{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(max-width:900px){.stories{grid-template-columns:1fr}}
 .story{padding:20px}
 .story .tag{font:600 11px var(--mono);letter-spacing:.1em;color:var(--warn);text-transform:uppercase}
@@ -269,11 +269,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 <section id="lessons"><div class="wrap">
   <div class="eyebrow">Engineering</div>
   <h2>What broke, and how I found it</h2>
-  <p class="sub">The interesting part of robotics is the failures. Three I measured, diagnosed and fixed:</p>
+  <p class="sub">The interesting part of robotics is the failures. Four I measured, diagnosed and fixed:</p>
   <div class="stories">
     <div class="card story"><div class="tag">Localization under load</div><h3>The robot stopped 2 m short</h3>
       <p>With the YOLO detector running, mission goals were off by 2–4 m. A probe comparing ground truth, wheels and EKF showed the wheels were exact but the EKF ran 21 % ahead: under CPU load, integrated wheel <em>velocities</em> over-counted.</p>
       <p class="fix">Fix: fuse wheel x, y positions as well. EKF error fell to ≤ 3 cm over 9 m and the mission check went 4/5 → 5/5.</p></div>
+    <div class="card story"><div class="tag">Supervision · two clocks</div><h3>Nav2 shut itself down mid-benchmark</h3>
+      <p>A benchmark went 12/50: Nav2's watchdog declared collision_monitor dead and stopped everything, while the robot was fine. Heartbeats run on simulated time, the watchdog on wall time; when the busy laptop's simulator froze, the heartbeat "stopped". A 60 s timeout with auto-restart made it worse (16/50).</p>
+      <p class="fix">Fix: watchdog off in simulation. Freeze test (Gazebo paused 25 s mid-leg): 0/3 → 3/3. Benchmark under the same load: 50/50.</p></div>
     <div class="card story"><div class="tag">Simulation physics</div><h3>Odometry got every turn wrong</h3>
       <p>The drive check showed heading errors in turns. With cylinder wheel collisions, the physics engine made contact at the inner rims, so the real track was 0.36 m instead of the 0.40 m the controller assumed.</p>
       <p class="fix">Fix: a sphere collision of the wheel radius (one contact point under the hub). Heading error dropped to 0.005°.</p></div>

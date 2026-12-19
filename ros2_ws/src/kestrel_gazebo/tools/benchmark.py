@@ -142,13 +142,17 @@ def main(argv=None):
     while mon.pose is None:
         rclpy.spin_once(nav, timeout_sec=0.5)
 
-    rows, stalled = [], False
+    rows, stalled, nav2_down = [], False, False
     names = {TaskResult.SUCCEEDED: 'SUCCEEDED', TaskResult.CANCELED: 'CANCELED',
              TaskResult.FAILED: 'FAILED'}
     for k, (gx, gy, gyaw) in enumerate(goals, 1):
         mon.reset_leg()
         t0, wall0 = nav.get_clock().now(), time.time()
-        nav.goToPose(make_pose(nav, gx, gy, gyaw))
+        if not nav.goToPose(make_pose(nav, gx, gy, gyaw)):
+            # Nav2 refuses goals only when its stack is down: every later leg would fail too.
+            nav2_down = True
+            print(f'[{k:02d}] NAV2 DOWN: goal rejected, stopping the benchmark here', flush=True)
+            break
         timed_out = False
         while not nav.isTaskComplete():
             if time.time() - wall0 > a.leg_wall_timeout:
@@ -184,6 +188,7 @@ def main(argv=None):
 
     s = summarize(rows) if rows else {'legs': 0, 'passed': 0, 'success_rate': 0.0}
     s.update({'seed': a.seed, 'goals_planned': len(goals), 'stalled': stalled,
+              'nav2_down': nav2_down,
               'date': time.strftime('%Y-%m-%d %H:%M')})
     with open(a.out, 'w') as f:
         json.dump({'summary': s, 'legs': rows}, f, indent=1)

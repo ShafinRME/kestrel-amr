@@ -39,5 +39,7 @@ def generate_launch_description():
         Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
              name='lifecycle_manager_localization', output='screen',
              parameters=[{'use_sim_time': sim_time, 'autostart': True,
-                          'node_names': ['map_server', 'amcl']}]),
+                          'node_names': ['map_server', 'amcl'],
+                          # bonds off in sim: see BOND in kestrel_navigation navigation.launch.py
+                          'bond_timeout': 0.0}]),
     ])
