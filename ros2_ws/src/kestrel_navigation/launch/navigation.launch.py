@@ -28,6 +28,14 @@ ZONE_NODES = ['keepout_mask_server', 'keepout_info_server', 'speed_mask_server',
 LIFECYCLE_NODES = ['controller_server', 'smoother_server', 'planner_server', 'behavior_server',
                    'velocity_smoother', 'collision_monitor', 'bt_navigator', 'waypoint_follower']
 
+# Lifecycle bonds are OFF in simulation (bond_timeout 0 disables them). Managed nodes heartbeat
+# on their node clock (sim time) while the manager checks on wall time. On a loaded laptop the
+# simulator stalls or crawls, a heartbeat goes missing for 10 s (or even 60 s), and the manager
+# shuts Nav2 down although the robot is fine: the 'D2-S stall' since Day 11 and two failed
+# benchmarks on 19 Dec. Respawn reconnection made it worse (half the stack came back). In sim a
+# crashed server is caught by the tests anyway. On hardware, set a few seconds (ADR 0015).
+BOND = {'bond_timeout': 0.0}
+
 
 def _zone_nodes(share, sim_time):
     """Mask servers + filter info servers for the keepout and speed costmap filters."""
@@ -54,7 +62,7 @@ def _zone_nodes(share, sim_time):
         Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
              name='lifecycle_manager_zones', output='screen',
              parameters=[{'use_sim_time': sim_time, 'autostart': True,
-                          'node_names': ZONE_NODES, 'bond_timeout': 10.0}]),
+                          'node_names': ZONE_NODES, **BOND}]),
     ]
 
 
@@ -91,7 +99,7 @@ def _nodes(context):
         Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
              name='lifecycle_manager_navigation', output='screen',
              parameters=[{'use_sim_time': sim_time, 'autostart': True,
-                          'node_names': LIFECYCLE_NODES, 'bond_timeout': 10.0}]),
+                          'node_names': LIFECYCLE_NODES, **BOND}]),
     ]
 
 
